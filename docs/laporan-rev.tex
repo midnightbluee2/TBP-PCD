@@ -1,0 +1,1132 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\extrafloats{100} % banyak tabel/gambar; mencegah error "Too many unprocessed floats"
+
+% Istilah algoritma dalam bahasa Indonesia
+\renewcommand{\algorithmicrequire}{\textbf{Masukan:}}
+\renewcommand{\algorithmicensure}{\textbf{Keluaran:}}
+\renewcommand{\algorithmicfor}{\textbf{untuk}}
+\renewcommand{\algorithmicdo}{\textbf{lakukan}}
+\renewcommand{\algorithmicendfor}{\textbf{akhir untuk}}
+\renewcommand{\algorithmicif}{\textbf{jika}}
+\renewcommand{\algorithmicthen}{\textbf{maka}}
+\renewcommand{\algorithmicelse}{\textbf{selain itu}}
+\renewcommand{\algorithmicendif}{\textbf{akhir jika}}
+\renewcommand{\algorithmicreturn}{\textbf{kembalikan}}
+\floatname{algorithm}{Algoritma}
+\renewcommand{\tablename}{TABEL}
+\renewcommand{\figurename}{Gambar}
+
+% ITSMART meminta naskah tanpa nama penulis saat submit.
+% \anonimtrue  -> versi submit (anonim);  \anonimfalse -> versi final (dengan nama penulis).
+\newif\ifanonim
+\anonimfalse
+
+\begin{document}
+
+\title{Evaluasi Komparatif Steganografi LSB, LSB Content-Adaptive, dan DCT Basis-3 pada Citra X-Ray Dada terhadap Kompresi JPEG}
+
+\ifanonim
+\author{\IEEEauthorblockN{Anonymous Authors}}
+\else
+\author{
+\IEEEauthorblockN{Firizqi Aditya Mulya (L0124016), Aisyah Nurul Sholikhah (L0124085),\\
+Alena Mashia Qolby (L0124129), Muhamad Afif Aji Putra (L0124134)}
+\IEEEauthorblockA{\textit{Program Studi Informatika, Fakultas Teknologi Informasi dan Sains Data}\\
+\textit{Universitas Sebelas Maret}, Surakarta, Indonesia}
+}
+\fi
+
+\maketitle
+
+% [revisi: abstrak dwibahasa; versi Inggris adalah terjemahan langsung dari abstrak Indonesia di bawahnya]
+\renewcommand{\abstractname}{Abstract}
+\renewcommand{\IEEEkeywordsname}{Keywords}
+\begin{abstract}
+Exchanging medical images over networks requires protecting patient data, while the images are often compressed with lossy schemes such as JPEG, which can destroy embedded data. This study compares three steganographic methods, namely Least Significant Bit (LSB), Content-Adaptive LSB (LSB-CA), and quantization-based base-3 Discrete Cosine Transform (DCT), for embedding a message representing patient data in 50 chest X-ray images. The file name of each image serves as the message, and the same message is used for all three methods on each image. Evaluation uses PSNR, SSIM, and Bit Error Rate (BER) before and after JPEG compression at quality factors (QF) of 90, 75, and 50. The BER obtained from images without a message serves as a baseline to determine whether any part of the message remains. Before compression, all three methods recover the message without error. LSB yields the highest PSNR (82.47~dB), followed by LSB-CA (82.00~dB) and DCT (64.98~dB). After compression, the image quality of the three methods is nearly identical, but only DCT preserves the message at QF 90 (BER 0\%), whereas LSB and LSB-CA show a BER of about 49\%, equal to the baseline. At QF 75 and 50, all three methods fail. A sensitivity study shows that the QF grid used for DCT embedding determines the trade-off between robustness and visual quality: a coarser grid extends robustness at the cost of a PSNR drop of about 3.6--3.8~dB per step. These results map the trade-off between imperceptibility and robustness for chest X-ray images.
+\end{abstract}
+
+\begin{IEEEkeywords}
+steganography, LSB, content-adaptive LSB, DCT, chest X-ray, JPEG compression, PSNR, SSIM, BER
+\end{IEEEkeywords}
+
+\renewcommand{\abstractname}{Abstrak}
+\renewcommand{\IEEEkeywordsname}{Kata kunci}
+\begin{abstract}
+Pertukaran citra medis melalui jaringan menuntut perlindungan data pasien, sementara citra sering dikompresi secara \textit{lossy}, misalnya dengan JPEG, yang dapat merusak data yang disisipkan. Penelitian ini membandingkan tiga metode steganografi, yaitu \textit{Least Significant Bit} (LSB), \textit{Content-Adaptive} LSB (LSB-CA), dan \textit{Discrete Cosine Transform} (DCT) basis-3 berbasis kuantisasi, untuk menyisipkan pesan sebagai representasi data pasien pada 50 citra X-ray dada. Dalam eksperimen ini, nama berkas citra digunakan sebagai pesan, dengan pesan yang sama untuk ketiga metode pada setiap citra. Evaluasi dilakukan menggunakan PSNR, SSIM, dan \textit{Bit Error Rate} (BER) sebelum serta sesudah kompresi JPEG pada \textit{quality factor} (QF) 90, 75, dan 50. BER dari citra tanpa pesan dipakai sebagai \textit{baseline} untuk menentukan apakah pesan masih tersisa. Sebelum kompresi, ketiga metode memulihkan pesan tanpa kesalahan. LSB menghasilkan PSNR tertinggi (82,47~dB), disusul LSB-CA (82,00~dB) dan DCT (64,98~dB). Setelah kompresi, kualitas citra ketiga metode hampir sama, tetapi hanya DCT yang mempertahankan pesan pada QF 90 (BER 0\%), sedangkan LSB dan LSB-CA memiliki BER sekitar 49\% yang setara \textit{baseline}. Pada QF 75 dan 50, ketiga metode gagal. Uji sensitivitas menunjukkan bahwa QF \textit{grid} penyisipan DCT menentukan \textit{trade-off} antara ketahanan dan kualitas visual: \textit{grid} yang lebih kasar memperluas ketahanan dengan penurunan PSNR sekitar 3,6--3,8~dB untuk setiap langkah. Hasil ini memetakan \textit{trade-off} antara \textit{imperceptibility} dan \textit{robustness} pada citra X-ray dada.
+\end{abstract}
+
+\begin{IEEEkeywords}
+steganografi, LSB, Content-Adaptive LSB, DCT, citra X-ray dada, kompresi JPEG, PSNR, SSIM, BER
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Pendahuluan}
+% =====================================================================
+
+Pertukaran citra medis melalui jaringan komunikasi, misalkan dalam layanan telemedisin, menuntut mekanisme perlindungan terhadap kerahasiaan dan integritas data pasien \cite{magdy2022}. Salah satu pendekatan yang dapat digunakan sebagai pelengkap kriptografi adalah steganografi yang memungkinkan untuk menyisipkan suatu informasi tambahan langsung ke dalam citra medis untuk menghasilkan satu berkas yang saling terhubung \cite{aleisa2022, daiyrbayeva2025}. Namun, penyisipan harus dilakukan dengan saksama untuk menghindari perubahan proses interpretasi citra oleh tenaga medis.
+
+Permasalahan lain yang sering muncul adalah ketika citra medis disimpan atau dikirim menggunakan format JPEG yang bersifat \textit{lossy} \cite{wallace1992}. Metode \textit{least significant bit} (LSB) \cite{chan2004} mampu mempertahankan kualitas visual citra dengan baik, tetapi informasi yang disimpan pada bit paling rendah setiap piksel rentan hilang akibat proses kuantisasi JPEG. Kondisi ini menjadi semakin penting pada citra rontgen dada yang memiliki karakteristik beragam, mulai dari area latar belakang hingga bagian yang memiliki struktur tepi, seperti tulang rusuk. Oleh karena itu, penyisipan data secara merata pada seluruh piksel belum tentu menjadi pendekatan yang tepat. Sebagai alternatif, metode \textit{content-adaptive} LSB (LSB-CA) memanfaatkan karakteristik tekstur citra untuk menentukan lokasi penyisipan, sejalan dengan konsep \textit{pixel-value differencing} (PVD) \cite{wu2003, yang2008, setiadi2022}. Sementara itu, pendekatan berbasis domain frekuensi dinilai memiliki potensi ketahanan yang lebih baik terhadap berbagai proses pengolahan citra \cite{aleisa2022}. Salah satu teknik yang banyak dikembangkan adalah penyisipan pada koefisien \textit{discrete cosine transform} (DCT), mengingat transformasi ini juga menjadi bagian dari mekanisme kompresi JPEG \cite{qiao2021, qiao2023}. Dalam penerapannya, penyisipan berbasis kuantisasi dapat dilakukan dengan mengacu pada konsep \textit{quantization index modulation} (QIM) \cite{chen2001}.
+
+Meski demikian, ketahanan LSB adaptif terhadap JPEG selama ini diuji pada citra uji umum tanpa pembanding berbasis DCT \cite{ismail2026}. Penelitian pada citra X-ray lebih menekankan reversibilitas dan ketahanan terhadap steganalisis statistik, bukan pengaruh kompresi JPEG \cite{daiyrbayeva2025}. Berdasarkan penelusuran literatur yang dilakukan, belum ditemukan studi yang membandingkan LSB standar, LSB-CA, dan DCT dalam satu kerangka terkontrol pada citra rontgen dada dengan variasi tingkat kompresi JPEG.
+
+Penelitian ini membandingkan ketiga metode tersebut, dengan DCT basis-3 yang menyisipkan digit \textit{ternary} sebagai sisa bagi 3 dari koefisien terkuantisasi. Adapun kontribusi yang ingin dicapai melalui penelitian ini meliputi:
+
+\begin{enumerate}
+\item Evaluasi ketiga metode steganografi pada 50 citra rontgen dada menggunakan \textit{Peak Signal-to-Noise Ratio} (PSNR), \textit{Structural Similarity Index Measure} (SSIM) \cite{wang2004}, \textit{Bit Error Rate} (BER), dan tingkat keberhasilan ekstraksi buta (\textit{blind extraction}) sebelum serta sesudah kompresi JPEG pada \textit{quality factor} (QF) 90, 75, dan 50.
+\item Penggunaan \textit{baseline} BER, yaitu BER hasil ekstraksi dari citra tanpa pesan, untuk menentukan apakah suatu informasi masih tersisa setelah kompresi.
+\item Uji sensitivitas parameter dan panjang pesan untuk menunjukkan peran QF \textit{grid} penyisipan DCT dalam \textit{trade-off} antara ketahanan dan kualitas visual.
+\end{enumerate}
+
+% =====================================================================
+\section{Landasan Teori}
+%====================================================================
+
+% [revisi: paragraf pembuka dipersingkat karena mengulang Pendahuluan]
+Citra rekam medis bersifat pribadi dan rahasia sehingga perlu dilindungi ketika dikirim agar tidak dapat dibaca oleh pihak yang tidak berwenang \cite{handito2018}. Bagian ini menguraikan konsep dasar steganografi, kompresi JPEG, dan metrik evaluasi yang digunakan dalam penelitian ini.
+
+\subsection{Steganografi Citra Digital}
+Steganografi merupakan teknik penyembunyian informasi ke dalam suatu media penampung (\textit{cover media}) dengan tujuan menyamarkan keberadaan informasi tersebut sehingga tidak mudah diketahui oleh pihak yang tidak berwenang. Pada steganografi citra digital, informasi rahasia disisipkan ke dalam bentuk representasi piksel atau koefisien transformasi citra untuk menghasilkan citra baru yang disebut \textit{stego image}. Berbeda dengan kriptografi yang berfokus pada penyandian isi pesan, steganografi berfokus pada penyembunyian keberadaan pesan yang dikomunikasikan \cite{cheddad2009}.
+
+Pada penelitian ini, steganografi diterapkan pada dataset citra X-ray \textit{grayscale} dengan menggunakan tiga pendekatan, yaitu \textit{Least Significant Bit} (LSB), \textit{Content-Adaptive} LSB, dan \textit{Discrete Cosine Transform} (DCT). Ketiga metode tersebut dibandingkan berdasarkan kualitas citra yang dihasilkan serta kemampuan mempertahankan informasi rahasia setelah citra mengalami kompresi JPEG.
+
+\subsection{Steganografi Domain Spasial}
+Steganografi domain spasial merupakan pendekatan penyisipan informasi yang dilakukan secara langsung pada nilai intensitas piksel citra \cite{noorallahzadeh2026}. Metode ini memanfaatkan representasi piksel sebagai media untuk menyimpan bit informasi rahasia tanpa terlebih dahulu melakukan transformasi ke domain frekuensi \cite{hashim2026}.
+
+Salah satu pendekatan yang umum digunakan pada domain spasial adalah \textit{Least Significant Bit} (LSB). Pengembangan metode ini menghasilkan pendekatan adaptif yang mempertimbangkan karakteristik lokal citra dalam menentukan jumlah bit yang disisipkan. Kedua metode tersebut memiliki mekanisme penyisipan yang berbeda, terutama dalam pemilihan lokasi dan jumlah bit yang dimodifikasi.
+
+\subsubsection{Least Significant Bit (LSB)}
+\leavevmode\par
+\textit{Least Significant Bit} (LSB) merupakan salah satu metode steganografi domain spasial yang bekerja dengan mengganti bit paling rendah dari nilai intensitas piksel menggunakan bit pesan rahasia. Pada citra \textit{grayscale} 8-bit, setiap piksel direpresentasikan menggunakan delapan bit biner dengan rentang intensitas 0 hingga 255 \cite{noorallahzadeh2026}. Bit paling rendah memiliki pengaruh paling kecil terhadap perubahan nilai intensitas piksel sehingga modifikasinya umumnya menghasilkan distorsi visual yang relatif kecil \cite{aljughaiman2025}.
+Mekanisme penyisipan LSB satu bit dapat direpresentasikan menggunakan persamaan berikut:
+\begin{equation}
+I'(i,j) = \bigl(I(i,j) \mathbin{\&} 254\bigr) \mathbin{|} b .
+\label{eq:dt_lsb}
+\end{equation}
+\noindent Dengan $I(i, j)$ merupakan nilai piksel asli, $I'(i,j)$ merupakan nilai piksel setelah penyisipan, dan $b$ merupakan bit pesan rahasia yang akan disisipkan. Operasi tersebut mempertahankan tujuh bit paling signifikan dan mengganti bit paling rendah dengan bit pesan.
+
+% [revisi: paragraf implementasi berikut dipindah karena sudah dijelaskan di Metodologi (Format Pesan dan Metode LSB Standar)]
+% Pada implementasi penelitian ini, penyisipan dilakukan secara berurutan pada piksel citra yang telah diubah menjadi \textit{array} satu dimensi (\textit{flattened array}). Setiap piksel digunakan untuk menyimpan satu bit pesan rahasia. Pesan dikonversi menjadi representasi biner berdasarkan \textit{encoding} UTF-8 sebelum proses penyisipan dilakukan.
+
+Keunggulan metode LSB terletak pada kompleksitas komputasi yang relatif rendah, proses implementasi yang sederhana, serta kemampuan mempertahankan kualitas visual citra \cite{noorallahzadeh2026}. Namun, metode ini memiliki keterbatasan dalam aspek \textit{robustness} karena perubahan nilai piksel akibat kompresi \textit{lossy} dapat mengubah bit yang menyimpan informasi rahasia \cite{noorallahzadeh2026, padure2026}. Oleh karena itu, keberhasilan ekstraksi pesan LSB sangat dipengaruhi oleh perubahan intensitas piksel setelah proses kompresi.
+
+Kapasitas maksimum LSB satu bit per piksel dinyatakan sebagai berikut \cite{chan2004}: % [revisi: kalimat pengantar dirapikan]
+\begin{equation}
+C_{\max} = M \times N \;\text{bit}.
+\label{eq:dt_kapasitas}
+\end{equation}
+\noindent Di mana $M$ dan $N$ merupakan dimensi citra. Persamaan ini menunjukkan kapasitas maksimum teoritis untuk penyisipan satu bit per piksel, bukan kapasitas pesan yang digunakan dalam eksperimen.
+
+\subsubsection{Content Adaptive Least Significant Bit (LSB-CA)}
+\leavevmode\par
+\textit{Content-Adaptive} LSB merupakan pengembangan metode LSB yang menyesuaikan jumlah bit penyisipan berdasarkan karakteristik lokal media penampung. Pendekatan ini didasarkan pada pertimbangan bahwa perubahan intensitas piksel pada area dengan variasi lokal yang lebih tinggi cenderung lebih sulit dibedakan secara visual dibandingkan perubahan pada area yang relatif homogen \cite{wu2003,yang2008}.
+
+Berbeda dengan metode LSB standar yang menggunakan satu bit pada setiap piksel, pendekatan adaptif dapat menggunakan jumlah bit penyisipan yang berbeda berdasarkan karakteristik lokal citra. Penentuan jumlah bit tersebut dapat dilakukan dengan mempertimbangkan perbedaan intensitas piksel, tekstur, maupun karakteristik tepi citra \cite{cheddad2009}.
+
+Pada penelitian ini, mekanisme \textit{Content-Adaptive} LSB menggunakan perbedaan intensitas antara dua piksel yang berdekatan sebagai dasar penentuan jumlah bit penyisipan. Nilai intensitas kedua piksel terlebih dahulu dimodifikasi melalui operasi \textit{masking} untuk mengabaikan tiga bit paling rendah. Selanjutnya, selisih absolut kedua nilai tersebut digunakan untuk menentukan jumlah bit yang dapat disisipkan.
+
+Mekanisme penentuan jumlah bit dirumuskan sebagai berikut:
+\begin{equation}
+D = \left| P'_1 - P'_2 \right| .
+\label{eq:dt_selisih}
+\end{equation}
+\noindent Dengan $P'_1$ dan $P'_2$ merupakan nilai piksel setelah tiga bit paling rendah diabaikan. Jumlah bit penyisipan ditentukan berdasarkan aturan berikut:
+\begin{equation}
+k(D) = \begin{cases}
+1, & D \leq 15\\
+2, & 15 < D \leq 45\\
+3, & D > 45
+\end{cases}
+\label{eq:dt_k}
+\end{equation}
+Pembagian rentang selisih ini diadaptasi dari konsep PVD \cite{wu2003}, sedangkan nilai ambang 15 dan 45 merupakan pilihan dalam penelitian ini. % [revisi: tambahan sumber aturan k(D)]
+
+Pada implementasinya, bit pesan disisipkan pada bit-bit paling rendah piksel kedua dari setiap pasangan piksel \cite{luo2010}. Dengan mekanisme tersebut, jumlah bit yang disisipkan dapat bervariasi antara satu hingga tiga bit berdasarkan perbedaan intensitas lokal.
+
+Pendekatan ini memungkinkan pemanfaatan kapasitas penyisipan yang lebih fleksibel dibandingkan LSB standar. Meskipun demikian, perubahan intensitas piksel akibat kompresi JPEG berpotensi memengaruhi proses penentuan jumlah bit saat ekstraksi sehingga dapat menyebabkan ketidaksesuaian antara proses \textit{embedding} dan \textit{extraction}.
+
+\subsection{Steganografi Domain Frekuensi dengan \textit{Discrete Cosine Transform} (DCT)}
+\label{sec:dt_dct}
+% [revisi: DCT dijadikan subbab sendiri karena bukan bagian dari domain spasial]
+\textit{Discrete Cosine Transform} (DCT) merupakan transformasi matematis yang digunakan untuk mengubah representasi citra dari domain spasial menjadi domain frekuensi. Transformasi ini memungkinkan informasi citra direpresentasikan melalui sejumlah koefisien frekuensi yang menggambarkan distribusi variasi intensitas pada area citra. DCT banyak digunakan dalam pengolahan citra, khususnya pada proses kompresi JPEG, karena kemampuannya dalam mengonsentrasikan sebagian besar energi citra pada sejumlah kecil koefisien frekuensi \cite{noorallahzadeh2026}.
+
+Pada implementasinya, citra dibagi menjadi blok berukuran $8 \times 8$ piksel sebelum dilakukan transformasi DCT dua dimensi. Setiap blok menghasilkan matriks koefisien yang merepresentasikan komponen frekuensi dari area citra. Koefisien DCT terdiri dari koefisien \textit{Direct Current} (DC) yang merepresentasikan komponen frekuensi nol atau intensitas rata-rata blok, serta koefisien \textit{Alternating Current} (AC) yang merepresentasikan komponen frekuensi lainnya. Koefisien AC dapat dibedakan berdasarkan karakteristik frekuensinya, yaitu frekuensi rendah, menengah, dan tinggi. Koefisien frekuensi rendah merepresentasikan perubahan intensitas secara bertahap dan struktur utama citra, sedangkan koefisien frekuensi tinggi merepresentasikan detail halus, tepi, dan tekstur citra. Sementara itu, koefisien frekuensi menengah berada di antara keduanya dan dapat dimanfaatkan sebagai lokasi penyisipan informasi rahasia \cite{noorallahzadeh2026}.
+
+Dalam implementasi steganografi berbasis DCT, pemilihan koefisien menentukan dampak penyisipan. Perubahan pada koefisien DC dan frekuensi rendah memengaruhi intensitas rata-rata blok sehingga mudah terlihat. % [revisi: kalimat dilengkapi]
+ Di sisi lain, koefisien frekuensi sangat tinggi cenderung rentan terhadap proses kuantisasi pada kompresi JPEG sehingga berpotensi menyebabkan hilangnya informasi yang disisipkan. Oleh karena itu, koefisien menengah dapat menjadi opsi karena menawarkan keseimbangan antara \textit{imperceptibility} dan \textit{robustness} terhadap perubahan koefisien akibat kompresi JPEG \cite{noorallahzadeh2026}.
+
+% [revisi: dua paragraf basis-3 digabung; rincian 6 bit -> 4 digit sudah ada di Metodologi]
+Pada penelitian ini, metode DCT diimplementasikan menggunakan pendekatan penyisipan berbasis representasi bilangan basis-3 (\textit{ternary}) \cite{noorallahzadeh2026}. Setiap digit basis-3 memiliki nilai antara 0 hingga 2, sehingga setiap koefisien yang digunakan sebagai media penyisipan dapat membawa satu dari tiga kemungkinan nilai.
+
+Transformasi DCT dua dimensi untuk blok berukuran $N \times N$ dinyatakan sebagai berikut \cite{ahmed1974}:
+\begin{equation}
+\begin{split}
+F(u,v) = {} & \frac{2}{N}\, C(u)\, C(v) \sum_{x=0}^{N-1} \sum_{y=0}^{N-1} f(x,y) \\
+& \times \cos\!\left[\frac{(2x+1)u\pi}{2N}\right] \cos\!\left[\frac{(2y+1)v\pi}{2N}\right] .
+\end{split}
+\label{eq:dt_dct2d}
+\end{equation}
+\noindent Di mana $f(x,y)$ sebagai nilai intensitas piksel pada posisi $(x,y)$, $F(u,v)$ sebagai koefisien DCT pada posisi frekuensi $(u,v)$, $N$ sebagai ukuran blok citra, $u,v$ sebagai indeks frekuensi horizontal dan vertikal, dan $C(u)$ serta $C(v)$ sebagai faktor normalisasi dengan bentuk:
+\begin{equation}
+C(k) = \begin{cases}
+\dfrac{1}{\sqrt{2}}, & k = 0\\[4pt]
+1, & k > 0 .
+\end{cases}
+\label{eq:dt_cu}
+\end{equation}
+
+Koefisien hasil transformasi selanjutnya diproses menggunakan tabel kuantisasi untuk memperoleh representasi koefisien terkuantisasi. Mekanisme dari tabel kuantisasi ditunjukkan melalui persamaan berikut \cite{wallace1992}:
+\begin{equation}
+F_q(u,v) = \operatorname{round}\!\left(\frac{F(u,v)}{Q(u,v)}\right) .
+\label{eq:dt_kuantisasi}
+\end{equation}
+\noindent Di mana $F(u,v)$ merupakan koefisien DCT, $Q(u,v)$ sebagai nilai tabel kuantisasi, dan $F_q(u,v)$ sebagai koefisien DCT terkuantisasi.
+
+Pemilihan lokasi penyisipan ditentukan berdasarkan urutan \textit{zigzag scanning}, yaitu pada indeks ke-4, ke-5, ke-6, dan ke-7. Mekanisme penyisipan dilakukan dengan menyesuaikan nilai koefisien agar memiliki sisa pembagian tiga yang sesuai dengan digit pesan dalam representasi basis-3.
+
+Berbeda dengan metode LSB yang memodifikasi nilai intensitas piksel secara langsung, pendekatan DCT melakukan modifikasi pada representasi koefisien frekuensi sebagai media penyisipan informasi. Penggunaan representasi frekuensi dan mekanisme kuantisasi memberikan dasar untuk mengevaluasi ketahanan informasi rahasia terhadap perubahan koefisien akibat kompresi JPEG.
+
+\subsection{Kompresi JPEG}
+\textit{Joint Photographic Experts Group} (JPEG) merupakan standar kompresi citra digital yang banyak digunakan untuk mengurangi ukuran berkas citra dengan mempertahankan kualitas visual yang dapat diterima. JPEG menggunakan pendekatan kompresi \textit{lossy} pada metode berbasis DCT, yaitu dengan mengurangi sebagian informasi citra melalui proses kuantisasi koefisien frekuensi \cite{wallace1992}.
+
+Secara umum, proses kompresi JPEG melibatkan beberapa tahapan, yaitu pembagian citra menjadi blok $8 \times 8$ piksel, transformasi DCT, kuantisasi koefisien frekuensi, pengurutan koefisien menggunakan \textit{zigzag scanning}, dan pengodean entropi \cite{wallace1992}. Tahapan kuantisasi merupakan salah satu proses utama yang menyebabkan hilangnya sebagian informasi citra karena nilai koefisien hasil transformasi dibulatkan berdasarkan tabel kuantisasi.
+
+Tingkat kompresi JPEG dapat dikendalikan menggunakan parameter \textit{Quality Factor} (QF). Nilai QF yang lebih tinggi secara umum menghasilkan kualitas citra yang lebih baik dengan tingkat kuantisasi yang lebih rendah. Sebaliknya, nilai QF yang lebih rendah menghasilkan kuantisasi yang lebih kuat sehingga berpotensi menyebabkan distorsi citra yang lebih besar.
+
+% [revisi: paragraf variasi QF 90/75/50 dihapus karena sama dengan paragraf penutup subbab ini dan Metodologi]
+
+Kompresi JPEG menjadi salah satu tantangan dalam steganografi citra karena proses kuantisasi dapat mengubah representasi informasi yang telah disisipkan. Pada metode LSB dan \textit{Content-Adaptive} LSB, perubahan nilai piksel akibat kompresi dapat memengaruhi bit-bit yang menyimpan pesan rahasia. Sementara itu, pada metode DCT, perubahan koefisien akibat proses kuantisasi JPEG dapat memengaruhi nilai modulo yang digunakan dalam proses ekstraksi pesan.
+
+Oleh karena itu, pengujian menggunakan beberapa tingkat \textit{Quality Factor} diperlukan untuk mengevaluasi kemampuan masing-masing metode dalam mempertahankan informasi rahasia setelah mengalami kompresi \textit{lossy}.
+
+\subsection{Evaluasi Kualitas Citra dan Kinerja Ekstraksi}
+Evaluasi performa steganografi dalam penelitian ini dilakukan melalui dua aspek utama, yaitu kualitas visual citra dan keberhasilan ekstraksi informasi rahasia. Kedua aspek tersebut memiliki tujuan pengukuran yang berbeda sehingga diperlukan metrik evaluasi yang sesuai.
+
+\subsubsection{Peak Signal-to-Noise Ratio (PSNR)}
+\leavevmode\par
+\textit{Peak Signal-to-Noise Ratio} (PSNR) merupakan metrik kuantitatif yang digunakan untuk mengukur tingkat distorsi antara citra referensi dan citra hasil pemrosesan. PSNR dihitung berdasarkan nilai \textit{Mean Square Error} (MSE), yaitu rata-rata kuadrat perbedaan intensitas piksel antara kedua citra \cite{najjar2024}.
+
+Persamaan MSE dinyatakan sebagai:
+\begin{equation}
+\mathit{MSE} = \frac{1}{MN} \sum_{i=1}^{M} \sum_{j=1}^{N} \bigl[ I(i,j) - K(i,j) \bigr]^{2} .
+\label{eq:dt_mse}
+\end{equation}
+
+Selanjutnya, nilai PSNR dihitung menggunakan persamaan berikut:
+\begin{equation}
+\mathrm{PSNR} = 10 \log_{10} \left( \frac{\mathit{MAX}^{2}}{\mathit{MSE}} \right) ,
+\label{eq:dt_psnr}
+\end{equation}
+\noindent dengan $M$ dan $N$ merupakan dimensi citra, $I$ merupakan citra referensi, $K$ merupakan citra hasil pemrosesan, dan $\mathit{MAX}$ merupakan nilai intensitas maksimum piksel. Pada citra \textit{grayscale} 8-bit, nilai MAX adalah 255.
+
+Nilai PSNR yang semakin tinggi menunjukkan tingkat distorsi yang semakin rendah sehingga citra hasil pemrosesan memiliki kemiripan numerik yang lebih tinggi terhadap citra referensi.
+
+Dalam penelitian ini, PSNR digunakan untuk mengukur perubahan kualitas visual citra setelah proses penyisipan pesan dan kompresi JPEG.
+
+\subsubsection{Structural Similarity Index Measure (SSIM)}
+\leavevmode\par
+\textit{SSIM} merupakan metrik evaluasi yang dikembangkan untuk mengatasi keterbatasan metrik tradisional seperti \textit{PSNR} dengan mempertimbangkan persepsi visual manusia \cite{kombrink2024}. Studi komparatif metrik kualitas citra memperlihatkan bahwa \textit{SSIM} lebih berkorelasi dengan penilaian kualitas subjektif dibandingkan \textit{PSNR}, terutama dalam mendeteksi degradasi pada tekstur dan struktur citra \cite{najjar2024}. Metrik ini melakukan evaluasi kemiripan antara dua citra dengan mempertimbangkan tiga komponen fundamental persepsi visual: luminansi, kontras, dan struktur.
+
+Bentuk perhitungan SSIM ditunjukkan melalui persamaan berikut \cite{wang2004}:
+\begin{equation}
+\mathit{SSIM}(x,y) = {\bigl[ l(x,y) \bigr]}^{\alpha} \cdot {\bigl[ c(x,y) \bigr]}^{\beta} \cdot {\bigl[ s(x,y) \bigr]}^{\gamma} .
+\label{eq:dt_ssim}
+\end{equation}
+
+Di mana $l$, $c$, dan $s$ masing-masing adalah komponen luminansi, kontras, dan struktur, sedangkan $\alpha$, $\beta$, dan $\gamma$ adalah bobot tiap komponen yang umumnya bernilai 1 \cite{wang2004}. % [revisi: simbol dijelaskan]
+Nilai \textit{SSIM} berkisar antara $-1$ hingga $1$, nilai $1$ menunjukkan kesempurnaan identitas struktural. Interpretasi nilai \textit{SSIM} mengikuti standar yang digunakan dalam evaluasi metode \textit{full-reference} \cite{ohashi2023}, dengan nilai \textit{SSIM} $> 0{,}9$ menunjukkan kemiripan struktural yang sangat tinggi, dan nilai \textit{SSIM} $< 0{,}7$ mengindikasikan perbedaan struktural yang signifikan.
+
+\subsubsection{Bit Error Rate (BER)}
+\leavevmode\par
+\textit{Bit Error Rate} (BER) merupakan metrik yang digunakan untuk mengukur tingkat kesalahan bit pada informasi yang berhasil diekstraksi dibandingkan dengan pesan asli. BER digunakan untuk mengevaluasi keberhasilan pemulihan informasi rahasia setelah proses penyisipan maupun kompresi citra.
+
+Persamaan BER dinyatakan sebagai:
+\begin{equation}
+\mathit{BER} = \frac{N_e}{N_t} \times 100\% .
+\label{eq:dt_ber}
+\end{equation}
+\noindent Di mana $N_e$ merupakan jumlah bit yang berbeda antara pesan asli dan pesan hasil ekstraksi sedangkan $N_t$ merupakan jumlah keseluruhan bit pesan asli.
+
+Nilai BER sebesar 0\% menunjukkan bahwa seluruh bit pesan berhasil dipulihkan tanpa kesalahan \cite{lan2023}. Sebaliknya, semakin tinggi nilai BER menunjukkan semakin banyak informasi yang mengalami kesalahan selama proses penyisipan, pemrosesan, atau ekstraksi.
+
+Pada penelitian ini, BER digunakan untuk mengevaluasi ketahanan pesan rahasia pada masing-masing metode steganografi setelah citra mengalami kompresi JPEG dengan variasi \textit{Quality Factor} 90, 75, dan 50.
+
+% =====================================================================
+\section{Metodologi}
+% =====================================================================
+\subsection{Dataset}
+Data yang digunakan adalah Citra X-Ray Dada (pneumonia) yang diambil dari Kaggle, diunggah oleh Tolga Dincer  \cite{chestxrayimages}. Dataset ini berasal dari Guangzhou Women and Children's Medical Center yang terletak di Guangzhou, Tiongkok, dan mencakup gambar X-Ray dada anak-anak yang berusia antara 1 sampai 5 tahun \cite{kermany2018}. Dataset tersebut terbagi menjadi tiga kategori berdasarkan penamaan file, yaitu Normal, Pneumonia Bakteri, dan Pneumonia Viral. Dataset aslinya mencakup 5.856 gambar, terdiri dari 1.583 gambar Normal dan 4.273 gambar Pneumonia. Penelitian ini mengambil 50 gambar, yang dirinci menjadi 15 gambar bakteri, 25 gambar normal, dan 10 gambar virus tanpa adanya kriteria tertentu untuk pemilihan data. Semua gambar disimpan dalam satu folder dan ditampilkan secara berurutan berdasarkan nama file. Contoh citra ditunjukkan pada Gambar~\ref{fig:dataset}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]{fig_dataset.png}
+    \caption{Contoh citra rontgen dada dari setiap kelas setelah diubah ukurannya menjadi $512\times512$.}
+    \label{fig:dataset}
+\end{figure}
+
+\subsection{Alur Penelitian}
+Alur penelitian ditunjukkan pada Gambar~\ref{fig:alur}. Setiap citra disisipi pesan dengan ketiga metode yaitu LSB standar, Content-Adaptive LSB (LSB-CA), dan DCT basis-3. Citra stego dievaluasi langsung, kemudian dikompresi JPEG pada QF 90, 75, dan 50 menggunakan OpenCV (pustaka libjpeg dengan tabel kuantisasi standar), dibaca kembali, dan dievaluasi ulang. % [revisi: kalimat PSNR/SSIM terhadap cover dihapus, sudah ada di Kompresi dan Prosedur Evaluasi]
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  box/.style={rectangle, draw, rounded corners=1pt, align=center, font=\scriptsize, minimum width=30mm, minimum height=5mm, inner sep=2pt},
+  io/.style={trapezium, trapezium left angle=72, trapezium right angle=108, draw, align=center, font=\scriptsize, minimum height=5mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=1.6mm]}, thin}]
+\node[io] (in) {Citra rontgen + pesan (nama file)};
+\node[box, below=of in] (pre) {Grayscale, resize $512\times512$};
+\node[box, below=of pre, xshift=-23mm, minimum width=14mm] (lsb) {LSB};
+\node[box, below=of pre, minimum width=14mm] (ca) {LSB-CA};
+\node[box, below=of pre, xshift=23mm, minimum width=14mm] (dct) {DCT basis-3};
+\node[box, below=of ca] (stego) {Citra stego (PNG)};
+\node[box, below=of stego, xshift=-19mm, minimum width=34mm] (ev1) {Evaluasi tanpa kompresi:\\PSNR, SSIM, BER, ekstraksi buta};
+\node[box, below=of stego, xshift=19mm, minimum width=30mm] (jpg) {Kompresi JPEG\\QF 90, 75, 50};
+\node[box, below=of jpg, minimum width=30mm] (ev2) {Evaluasi pasca-JPEG\\+ baseline BER};
+\node[box, below=of ev2, xshift=-19mm, minimum width=68mm] (sens) {Uji sensitivitas parameter dan uji panjang pesan};
+\draw[arr] (in) -- (pre);
+\draw[arr] (pre.south) -- ++(0,-1.2mm) -| (lsb.north);
+\draw[arr] (pre) -- (ca);
+\draw[arr] (pre.south) -- ++(0,-1.2mm) -| (dct.north);
+\draw[arr] (lsb.south) |- (stego.west);
+\draw[arr] (ca) -- (stego);
+\draw[arr] (dct.south) |- (stego.east);
+\draw[arr] (stego.south) -- ++(0,-1.2mm) -| (ev1.north);
+\draw[arr] (stego.south) -- ++(0,-1.2mm) -| (jpg.north);
+\draw[arr] (jpg) -- (ev2);
+\draw[arr] (ev1.south) -- (ev1.south |- sens.north);
+\draw[arr] (ev2.south) -- (ev2.south |- sens.north);
+\end{tikzpicture}
+\caption{Alur penelitian.}
+\label{fig:alur}
+\end{figure}
+
+\subsection{Pra Proses Citra}
+Setiap citra menjalani dua langkah pengolahan awal yang serupa untuk ketiga metode tersebut. Pertama, setiap citra diubah menjadi \textit{grayscale}, yaitu dibaca sebagai satu saluran dengan nilai piksel berkisar dari 0 hingga 255 (8 bit). Kedua, ukuran citra diseragamkan menjadi $512 \times 512$ piksel menggunakan interpolasi area (\textit{area interpolation}) OpenCV, yang menentukan nilai piksel baru berdasarkan rata-rata area piksel aslinya.
+
+Dengan ukuran tersebut, setiap citra terdiri atas 262.144 piksel atau 4.096 blok yang masing-masing berukuran $8 \times 8$ piksel untuk metode DCT. Citra yang telah melalui prapemrosesan ini disimpan sebagai citra \textit{cover} dan digunakan secara identik oleh ketiga metode serta dalam seluruh perhitungan evaluasi.
+
+\subsection{Format Pesan}
+Pesan yang disisipkan berupa nama berkas dari setiap citra X-Ray yang digunakan, tanpa menyertakan ekstensi file. Pesan tersebut direpresentasikan sebagai teks, kemudian dikonversi menjadi deretan bit menggunakan encoding UTF-8 sebelum proses penyisipan dilakukan. Pada setiap pesan ditambahkan penanda akhir \texttt{\#\#\#\#\#} untuk menunjukkan batas pesan saat proses ekstraksi. Pesan yang sama digunakan untuk ketiga metode penyisipan, yakni LSB, Content-Adaptive LSB, dan DCT.
+
+\subsection{Metode LSB Standar}
+Dalam metode LSB, pesan beserta tanda akhirnya diubah menjadi urutan bit berbasis UTF-8, lalu dimasukkan satu bit ke setiap piksel pada gambar berwarna abu-abu berukuran $512 \times 512$ \cite{chan2004}, dengan kapasitas penyimpanan teoritis sebesar 262.144 bit (Persamaan~\ref{eq:dt_kapasitas}). Karena bit paling kanan hanya bernilai 1, perubahan nilai piksel hanya terjadi pada satu tingkat intensitas, sehingga tidak terlihat oleh mata, sedangkan tujuh bit lainnya tetap utuh (Algoritma~\ref{alg:lsb}).
+
+Misalnya, huruf "A" yang memiliki kode biner 01000001 dimasukkan ke dalam delapan piksel dengan nilai 150, 151, 148, 200, 37, 90, 255, dan 12. Hanya tiga piksel, yaitu 37, 255, dan 12, yang berubah, masing-masing menjadi 36, 254, dan 13, karena bit terakhir dari pesan berbeda; piksel lainnya tetap tidak berubah. Hasilnya adalah 150, 151, 148, 200, 36, 90, 254, 13, dan pembacaan bit terakhir (LSB) dengan operasi AND 1 mengembalikan 01000001. Pada penelitian ini, pesan yang dikirim berupa nama berkas dengan panjang 176 hingga 208 bit, termasuk tanda penutup, sehingga hanya sebagian kecil piksel di baris pertama yang mengalami perubahan. Citra hasil disimpan dalam format PNG.
+
+\begin{algorithm}[H]
+\small
+\caption{Penyisipan LSB}
+\label{alg:lsb}
+\begin{algorithmic}[1]
+\REQUIRE citra $I$ ($512 \times 512$), pesan $m$
+\ENSURE citra stego $I'$
+\STATE $b_1 \ldots b_L \gets$ bit UTF-8 dari ($m$ + \texttt{\#\#\#\#\#})
+\IF{$L >$ jumlah piksel}
+  \STATE tolak
+\ENDIF
+\STATE $a \gets$ ratakan $I$ (urutan baris)
+\FOR{$k = 1$ \textbf{sampai} $L$ \textbf{lakukan}}
+  \STATE $a_k \gets (a_k \mathbin{\&} 254) \mathbin{|} b_k$
+\ENDFOR
+\STATE $I' \gets$ bentuk ulang $a$ menjadi $512 \times 512$
+\RETURN $I'$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Metode Content-Adaptive LSB}
+
+Dalam metode Content-Adaptive LSB \cite{wu2003,yang2008}, pesan beserta tanda penunjuk akhirnya diubah menjadi bit UTF-8, sedangkan citra cover berwarna abu-abu dengan ukuran $512 \times 512$ diatur sesuai urutan baris dan diproses secara pasangan piksel demi piksel. Piksel pertama ($P_1$) bertindak sebagai referensi yang tidak diubah, sedangkan piksel kedua ($P_2$) adalah tempat untuk disisipkan. Dengan mengabaikan tiga bit paling bawah dari keduanya menggunakan masking, selisih absolut $D$ dihitung berdasarkan lima bit paling atas ($P'_1$ dan $P'_2$). Nilai $D$ menentukan berapa banyak bit $k$ yang ditambahkan, seperti ditunjukkan pada Persamaan~\ref{eq:dt_k}. % [revisi: persamaan k yang sama persis dengan Landasan Teori dihapus, cukup dirujuk]
+
+Ada $k$ bit dari pesan yang menggantikan $k$ bit paling rendah dari $P_2$, dan bit yang tersisa jika jumlahnya kurang dari $k$ diisi dengan nol. Penyisipan tidak diterima jika kapasitas citra tidak memadai (Algoritma~\ref{alg:lsbca}).
+
+Karena $k \leq 3$, perubahan hanya terjadi pada tiga bit terendah dari $P_2$, sehingga $D$ dan $k$ bisa dihitung ulang dengan hasil yang sama dari citra stego. Ekstraksi menggunakan cara ini: untuk setiap pasangan piksel, nilai $D$ dan $k$ dihitung dari lima bit paling atas, kemudian $k$ bit paling bawah dari $P_2$ diambil dengan menggunakan operasi modulo $2^k$. Hasil ekstraksi digabungkan, diubah ke karakter UTF-8, dan dipotong di bagian \texttt{\#\#\#\#\#}. Citra stego disimpan dalam format PNG.
+
+\begin{algorithm}[H]
+\small
+\caption{Penyisipan LSB-CA}
+\label{alg:lsbca}
+\begin{algorithmic}[1]
+\REQUIRE citra $I$ ($512 \times 512$), pesan $m$
+\ENSURE citra stego $I'$
+\STATE $b_1 \ldots b_L \gets$ bit UTF-8 dari ($m$ + \texttt{\#\#\#\#\#})
+\STATE $a \gets$ ratakan $I$ (urutan baris); $j \gets 1$
+\FORALL{pasangan piksel $(a_p, a_{p+1})$, $p = 1, 3, 5, \ldots$}
+  \IF{$j > L$}
+    \STATE keluar dari perulangan
+  \ENDIF
+  \STATE $d \gets \left|(a_p \mathbin{\&} 248) - (a_{p+1} \mathbin{\&} 248)\right|$
+  \STATE $k \gets 1$ jika $d \leq 15$; $2$ jika $d \leq 45$; selain itu $3$
+  \STATE $v \gets$ bit $b_j \ldots b_{j+k-1}$ (dilengkapi nol bila kurang)
+  \STATE ganti $k$ bit terendah $a_{p+1}$ dengan $v$
+  \STATE $j \gets j + k$
+\ENDFOR
+\IF{$j \leq L$}
+  \STATE tolak
+\ENDIF
+\STATE $I' \gets$ bentuk ulang $a$ menjadi $512 \times 512$
+\RETURN $I'$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Metode Discrete Cosine Transform (DCT)}
+Pada metode DCT, pesan dimasukkan ke dalam koefisien DCT yang sudah dikuantisasi dengan menggunakan aturan modulo tiga seperti yang dijelaskan pada Bagian~\ref{sec:dt_dct}. Aturan basis-3, rentang kandidat $\pm 2$, dan zona frekuensi menengah diadopsi dari Noorallahzadeh \cite{noorallahzadeh2026}, dengan penyederhanaan berupa penggunaan empat koefisien tetap per blok dan tanpa klasifikasi tepi. Pesan diubah menjadi bilangan basis tiga dengan cara mengelompokkan enam bit yang memiliki nilai 0 hingga 63 menjadi empat digit, karena $3^4 = 81$ yang lebih besar dari 64, sehingga satu blok dapat menyimpan enam bit.
+
+Blok dengan rata-rata intensitas di luar rentang 16 hingga 239 tidak digunakan agar perubahan koefisien tidak menyebabkan piksel melebihi rentang 0 hingga 255. Kriteria yang sama digunakan oleh ekstraktor, dan nilai piksel blok dibatasi dalam rentang 8 hingga 247 sebelum proses penyisipan. Tabel kuantisasi diambil dari tabel luminansi standar JPEG \cite{wallace1992} pada tingkat kualitas 90.
+
+Karena piksel harus dibulatkan dan dipotong ke rentang 0 hingga 255, setiap kombinasi koefisien kandidat diuji terlebih dahulu melalui jalur penerima (Algoritma~\ref{alg:dct}), dan hanya diterima jika blok hasilnya masih memenuhi kriteria rata-rata serta digit yang terbaca sama dengan digit pesan \cite{huang2024}. Kandidat dicari dalam rentang $\pm 2$, kemudian diperluas menjadi $\pm 4$ jika tidak ada kandidat yang memenuhi kriteria. Perluasan rentang tersebut merupakan penyesuaian yang dilakukan dalam penelitian ini. Dari kandidat yang lolos, dipilih kandidat yang paling stabil terhadap proses kuantisasi ulang pada kualitas yang sama (margin antara 0,25 hingga 0,45) dan memiliki distorsi terkecil. Blok yang tidak digunakan atau tidak dapat disisipi digeser kecerahannya ke luar rentang tersebut (maksimal 6 tingkat) agar ekstraktor dapat melewatinya juga.
+
+% [revisi: [H] diganti [!t] karena algoritma ini terlalu panjang; dengan [H] kolom sebelumnya meninggalkan gap lebar]
+\begin{algorithm}[!t]
+\small
+\caption{Penyisipan DCT Basis-3}
+\label{alg:dct}
+\begin{algorithmic}[1]
+\REQUIRE citra $I$ ($512 \times 512$), pesan $m$, tabel kuantisasi $Q$ (QF 90)
+\ENSURE citra stego $I'$
+\STATE $s_1 \ldots s_D \gets$ digit basis-3 dari ($m$ + \texttt{\#\#\#\#\#}); $I' \gets I$; $j \gets 1$
+\FORALL{blok $B$ berukuran $8 \times 8$ pada $I'$ (urutan raster)}
+    \IF{$j > D$}
+        \RETURN $I'$
+    \ENDIF
+    \STATE dipakai $\gets \mu(B) \in [16,239]$; kandidat $\gets \emptyset$
+    \IF{dipakai}
+        \STATE batasi nilai piksel $B$ ke rentang $[8,247]$
+        \STATE $q \gets \operatorname{round}(\operatorname{DCT}(B-128)/Q)$
+        \FOR{$r \in \{2,4\}$}
+            \FORALL{kombinasi koefisien kandidat dengan $k_i \equiv s_{j+i-1} \pmod 3$ dan $|k_i-q_i| \leq r$, diurutkan berdasarkan distorsi}
+                \STATE $B^* \gets \operatorname{clip}(\operatorname{round}(\operatorname{IDCT}(k \odot Q)+128),0,255)$
+                \IF{$\mu(B^*) \in [16,239]$ \AND digit yang terbaca dari $B^*$ sama dengan $s_j \ldots s_{j+3}$}
+                    \STATE simpan $B^*$ sebagai kandidat
+                \ENDIF
+            \ENDFOR
+            \IF{ada kandidat}
+                \STATE hentikan perulangan $r$
+            \ENDIF
+        \ENDFOR
+        \IF{ada kandidat}
+            \STATE $B \gets$ kandidat dengan margin dan stabilitas terbaik serta distorsi terkecil
+            \STATE $j \gets j+4$
+        \ENDIF
+    \ENDIF
+    \IF{tidak dipakai atau tidak ada kandidat}
+        \STATE geser $B$ keluar dari rentang $[16,239]$ bila perlu (maksimal 6 tingkat)
+    \ENDIF
+    \STATE tulis $B$ ke $I'$
+\ENDFOR
+\IF{$j \leq D$}
+    \STATE tolak
+\ENDIF
+\RETURN $I'$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Kompresi dan Prosedur Evaluasi}
+\label{sec:evaluasi}
+Setiap citra stego disimpan sebagai berkas JPEG menggunakan OpenCV dengan QF 90, 75, atau 50, lalu dibaca kembali sebagai citra grayscale 8 bit. Ketiga QF diterapkan secara terpisah pada citra stego yang belum dikompresi, bukan secara bertingkat. Ekstraksi kemudian dijalankan pada citra hasil baca ulang tersebut dengan parameter yang sama seperti pada citra tanpa kompresi.
+
+Evaluasi dilakukan untuk setiap citra, metode, dan kondisi kompresi:
+\begin{enumerate}
+\item PSNR dan SSIM dihitung terhadap citra cover asli dengan rentang data 255, baik untuk citra stego maupun citra stego setelah JPEG. Dengan demikian, nilai setelah kompresi mencakup distorsi penyisipan dan distorsi kompresi.
+\item BER dihitung terhadap $L$ bit pesan asli tanpa penanda akhir, dengan ekstraktor diberi panjang $L$. Bila ekstraktor menghasilkan kurang dari $L$ bit, misalnya karena blok DCT yang dapat dibaca tidak mencukupi, bit yang kurang dihitung sebagai salah.
+\item Keberhasilan ekstraksi buta diukur sebagai jumlah citra yang teks hasil ekstraksinya, yaitu teks sebelum penanda \texttt{\#\#\#\#\#} pertama, sama persis dengan pesan asli. Pada ekstraksi ini, panjang pesan tidak diberikan kepada ekstraktor.
+\end{enumerate}
+Nilai PSNR, SSIM, dan BER yang dilaporkan adalah rata-rata dari 50 citra.
+
+\subsection{Skenario Pengujian}
+\begin{table}[htbp]
+\centering
+\caption{Parameter Pengujian}
+\label{tab:param}
+\small
+\begin{tabular}{ll}
+\hline
+\textbf{Parameter} & \textbf{Nilai} \\
+\hline
+Jumlah citra & 50 \\
+Ukuran citra & $512 \times 512$ piksel \\
+Format citra & Grayscale \\
+Metode & LSB, LSB-CA, DCT basis-3 \\
+Pesan & Nama berkas citra \\
+Ambang LSB-CA & 15 dan 45 \\
+Ukuran blok DCT & $8 \times 8$ piksel \\
+Posisi zigzag DCT & [4, 5, 6, 7] \\
+Headroom DCT & 8 \\
+QF grid penyisipan DCT & 90 \\
+QF kompresi JPEG & 90, 75, dan 50 \\
+Metrik evaluasi & PSNR, SSIM, dan BER \\
+\hline
+\end{tabular}
+\end{table}
+
+
+Parameter yang digunakan dirangkum pada Tabel~\ref{tab:param}. Selain evaluasi utama, dilakukan tiga pengujian tambahan:
+\begin{enumerate}
+\item \textit{Baseline BER}: ekstraktor setiap metode dijalankan pada cover tanpa pesan, sebelum dan sesudah JPEG. Karena pesan berupa teks ASCII dengan hanya 40,7\% bit bernilai 1, BER ketika informasi hilang total tidak tepat 50\%. BER stego yang setara baseline berarti tidak ada informasi pesan yang tersisa.
+\item \textit{Uji sensitivitas}: variasi ambang LSB-CA, posisi zigzag, \textit{headroom}, dan QF grid penyisipan DCT (QF\textsubscript{DCT}).
+\item \textit{Uji panjang pesan}: pesan acak 128 dan 1024 byte (dengan \textit{seed} tetap) dibandingkan dengan pesan nama file.
+\end{enumerate}
+Seluruh proses bersifat deterministik dan diimplementasikan dengan Python (OpenCV, NumPy, scikit-image).
+
+
+% =====================================================================
+\section{Hasil dan Pembahasan}
+% =====================================================================
+\providecommand{\gambarboxplot}[1]{\IfFileExists{figures/#1}{\includegraphics[width=\columnwidth]{#1}}{\fbox{\parbox[c][3cm][c]{0.9\columnwidth}{\centering\small Gambar belum ada:\\ \texttt{figures/\detokenize{#1}}}}}}
+
+\subsection{Hasil Kualitas Citra Sebelum Kompresi}
+
+\subsubsection{Least Significant Bit (LSB)}
+Uji evaluasi dilakukan terhadap 50 citra untuk mengetahui distribusi hasil kualitas citra yang disisipi pesan rahasia menggunakan algoritma steganografi LSB sebelum dilakukannya proses kompresi. Ringkasan statistiknya disajikan pada tabel berikut.
+
+\begin{table}[htbp]
+\caption{Hasil pengukuran PSNR Metode LSB}
+\label{tab:lsb_sebelum}
+\centering
+\begin{tabular}{@{}lc@{}}
+\toprule
+Parameter & PSNR (dB) \\
+\midrule
+Minimum & 81,60 \\
+Maksimum & 83,57 \\
+Rata-rata & 82,47 \\
+Median & 82,43 \\
+Standar deviasi & 0,43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_lsb_psnr_sebelum.png}
+\caption{Distribusi kualitas citra metode LSB dengan PSNR}
+\label{fig:box_lsb_sebelum}
+\end{figure}
+
+Nilai SSIM dan BER untuk metode LSB tidak dilampirkan karena seluruh nilainya tidak memiliki variasi, yaitu SSIM sebesar 1,0000 dan BER sebesar 0\% pada seluruh 50 citra, sehingga hanya PSNR yang digunakan sebagai representasi distribusi kualitas citra LSB.
+
+Berdasarkan Tabel~\ref{tab:lsb_sebelum} dan Gambar~\ref{fig:box_lsb_sebelum}, hasil analisis menunjukkan nilai median sebesar 82,43~dB dengan rata-rata 82,47~dB. Rentang nilai PSNR berada pada interval 81,60~dB hingga 83,57~dB dengan standar deviasi sebesar 0,43~dB. Kedekatan nilai rata-rata dan median mengindikasikan bahwa distribusi data relatif simetris. Selain itu, ukuran box yang sempit menunjukkan jika variasi data yang rendah menyebabkan kualitas citra stego yang dihasilkan algoritma LSB cenderung konsisten pada seluruh sampel pengujian. Box plot juga memperlihatkan persebaran data yang terkonsentrasi pada rentang nilai tinggi tanpa adanya penurunan kualitas citra yang signifikan.
+
+\subsubsection{LSB Content Adaptive (LSB-CA)}
+Uji evaluasi dilakukan terhadap 50 citra untuk mengetahui distribusi kualitas citra yang disisipi pesan rahasia menggunakan algoritma steganografi LSB-CA sebelum dilakukannya proses kompresi. Ringkasan statistik hasil pengujian disajikan pada tabel berikut.
+\begin{table}[htbp]
+\caption{Hasil pengukuran PSNR Metode LSB-CA}
+\label{tab:lsbca_sebelum}
+\centering
+\begin{tabular}{@{}lc@{}}
+\toprule
+Parameter & PSNR (dB) \\
+\midrule
+Minimum & 79,48 \\
+Maksimum & 83,02 \\
+Rata-rata & 82,00 \\
+Median & 82,10 \\
+Standar deviasi & 0,69 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_lsbca_psnr_sebelum.png}
+\caption{Distribusi kualitas citra metode LSB-CA dengan PSNR}
+\label{fig:box_lsbca_sebelum}
+\end{figure}
+Seperti pada metode LSB, nilai SSIM dan BER untuk metode LSB-CA tidak dilampirkan karena seluruhnya bernilai 1,0000 dan 0\%. Nilai BER 0\% pada seluruh citra juga menunjukkan bahwa pesan dapat diekstraksi tanpa kesalahan apabila citra stego tidak mengalami kompresi.
+
+Berdasarkan Tabel~\ref{tab:lsbca_sebelum} dan Gambar~\ref{fig:box_lsbca_sebelum}, nilai median PSNR sebesar 82,10~dB dengan rata-rata 82,00~dB. Rentang nilai PSNR berada pada interval 79,48~dB hingga 83,02~dB dengan standar deviasi 0,69~dB. Rata-rata yang sedikit lebih rendah daripada median mengindikasikan bahwa distribusi condong ke arah nilai rendah. Hal ini tampak pada box plot, yaitu satu titik pencilan di bawah whisker bawah, dengan nilai terendah 79,48~dB pada citra BACTERIA-6105615-0001. Sebagian besar data terkonsentrasi pada rentang 81,69~dB hingga 82,48~dB (kuartil pertama hingga ketiga), sehingga kualitas citra stego LSB-CA tetap tinggi dan konsisten pada hampir seluruh sampel.
+
+Dibandingkan LSB, PSNR LSB-CA sedikit lebih rendah (rata-rata 82,00~dB vs 82,47~dB) dengan sebaran yang lebih lebar (simpangan baku 0,69~dB vs 0,43~dB). Perbedaan ini wajar karena mekanisme adaptifnya. LSB selalu mengubah satu bit per piksel, sedangkan LSB-CA mengganti 1 hingga 3 bit terendah pada piksel kedua dari setiap pasangan, bergantung pada selisih intensitas piksel pasangannya \cite{wu2003,yang2008,setiadi2022}. Pada pasangan dengan selisih besar, perubahan intensitas dapat mencapai beberapa tingkat abu-abu sehingga distorsi lokalnya lebih besar. Meski demikian, selisih rata-rata hanya sekitar 0,5~dB, dan PSNR LSB-CA masih jauh di atas 40~dB sehingga perubahan tidak terlihat secara visual.
+
+\subsubsection{DCT}
+Uji evaluasi dilakukan terhadap 50 citra untuk melihat kualitas citra yang disisipi pesan menggunakan algoritma DCT basis-3. Hasil ringkasan statistik PSNR disajikan pada Tabel~\ref{tab:dct_sebelum} dan distribusinya pada Gambar~\ref{fig:box_dct_sebelum} berikut.
+\begin{table}[htbp]
+\caption{Hasil pengukuran PSNR Metode DCT}
+\label{tab:dct_sebelum}
+\centering
+\begin{tabular}{@{}lc@{}}
+\toprule
+Parameter & PSNR (dB) \\
+\midrule
+Minimum & 61,51 \\
+Maksimum & 68,89 \\
+Rata-rata & 64,98 \\
+Median & 64,88 \\
+Standar deviasi & 1,60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_dct_psnr_sebelum.png}
+\caption{Distribusi kualitas citra metode DCT dengan PSNR}
+\label{fig:box_dct_sebelum}
+\end{figure}
+% [revisi: paragraf pembahasan DCT sebelum kompresi ditambahkan karena sebelumnya kosong]
+Berdasarkan Tabel~\ref{tab:dct_sebelum} dan Gambar~\ref{fig:box_dct_sebelum}, PSNR DCT memiliki median 64,88~dB dengan rata-rata 64,98~dB, rentang 61,51~dB hingga 68,89~dB, dan simpangan baku 1,60~dB. Nilai ini sekitar 17,5~dB lebih rendah daripada LSB dengan sebaran yang lebih lebar. Hal ini wajar karena perubahan satu atau dua langkah kuantisasi pada sebuah koefisien tersebar ke seluruh 64 piksel dalam blok, sedangkan LSB hanya mengubah satu tingkat intensitas pada sebagian piksel. Meski demikian, SSIM DCT tetap 0,9999 (minimum 0,9998) dan BER 0\% pada seluruh 50 citra, sehingga pesan terbaca utuh dan perubahan citra tidak terlihat secara visual.
+
+\subsection{Hasil Sesudah Kompresi}
+
+\subsubsection{Least Significant Bit (LSB)}
+Uji evaluasi dilakukan terhadap 50 citra untuk mengetahui distribusi kualitas citra dan keberhasilan ekstraksi pesan pada metode LSB setelah citra stego dikompresi dengan JPEG pada QF 90, 75, dan 50. Ringkasan statistik hasil pengujian disajikan pada tabel berikut.
+\begin{table}[htbp]
+\caption{Hasil pengukuran PSNR metode LSB pasca kompresi}
+
+\label{tab:lsb_psnr_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 42,43 & 39,87 & 37,98 \\
+Maksimum & 48,31 & 44,53 & 42,01 \\
+Rata-rata & 45,03 & 42,20 & 39,96 \\
+Median & 44,64 & 41,98 & 39,82 \\
+Standar deviasi & 1,49 & 1,14 & 0,96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Hasil pengukuran SSIM metode LSB pascakompresi}
+\label{tab:lsb_ssim_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 0,9656 & 0,9479 & 0,9271 \\
+Maksimum & 0,9910 & 0,9806 & 0,9669 \\
+Rata-rata & 0,9825 & 0,9697 & 0,9538 \\
+Median & 0,9824 & 0,9696 & 0,9537 \\
+Standar deviasi & 0,0051 & 0,0069 & 0,0084 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Hasil pengukuran BER metode LSB pascakompresi}
+\label{tab:lsb_ber_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 41,91 & 36,18 & 38,69 \\
+Maksimum & 58,82 & 60,12 & 55,56 \\
+Rata-rata & 49,64 & 48,74 & 47,26 \\
+Median & 49,40 & 48,71 & 46,71 \\
+Standar deviasi & 3,82 & 5,14 & 4,63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_lsb_psnr_sesudah.png}
+\caption{Distribusi kualitas citra metode LSB dengan PSNR pascakompresi}
+\label{fig:box_lsb_psnr_sesudah}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_lsb_ssim_sesudah.png}
+\caption{Distribusi kualitas citra metode LSB dengan SSIM pascakompresi}
+\label{fig:box_lsb_ssim_sesudah}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_lsb_ber_sesudah.png}
+\caption{Distribusi kualitas citra metode LSB dengan BER pascakompresi}
+\label{fig:box_lsb_ber_sesudah}
+\end{figure}
+Hasil pengujian setelah kompresi menggunakan algoritma LSB dirangkum pada Tabel~\ref{tab:lsb_psnr_sesudah}, Tabel~\ref{tab:lsb_ssim_sesudah}, Tabel~\ref{tab:lsb_ber_sesudah} serta Gambar~\ref{fig:box_lsb_psnr_sesudah}, Gambar~\ref{fig:box_lsb_ssim_sesudah}, dan Gambar~\ref{fig:box_lsb_ber_sesudah}. Berdasarkan statistik deskriptif PSNR, terjadi penurunan kualitas citra seiring menurunnya nilai \textit{Quality Factor} (QF) JPEG. Rata-rata PSNR yang semula mencapai 45,03~dB pada QF 90 menurun menjadi 42,20~dB pada QF 75 dan 39,96~dB pada QF 50. Pola yang sama juga terlihat pada nilai median yang mengalami pergeseran dari 44,64~dB menjadi 41,98~dB dan 39,82~dB. Hasil ini diperkuat oleh box plot pada Gambar~\ref{fig:box_lsb_psnr_sesudah} yang menunjukkan pergeseran distribusi PSNR ke arah nilai yang lebih rendah seiring meningkatnya tingkat kompresi.
+
+Pada metrik SSIM, rata-rata nilai yang diperoleh masing-masing sebesar 0,9825 pada QF 90, 0,9697 pada QF 75, dan 0,9538 pada QF 50. Walaupun terjadi penurunan, seluruh nilai rata-rata SSIM masih berada di atas 0,95 yang menunjukkan bahwa struktur visual citra stego tetap memiliki kemiripan yang sangat tinggi terhadap citra asli. Gambar~\ref{fig:box_lsb_ssim_sesudah} memperlihatkan bahwa distribusi nilai SSIM masih terkonsentrasi pada rentang yang sempit dan mendekati nilai 1, sehingga dapat disimpulkan bahwa kompresi JPEG tidak menyebabkan perubahan struktur visual yang signifikan pada citra stego.
+
+Berbeda dengan PSNR dan SSIM, hasil analisis BER menunjukkan bahwa algoritma LSB memiliki tingkat kesalahan ekstraksi yang relatif tinggi setelah citra mengalami kompresi JPEG. Berdasarkan Tabel~\ref{tab:lsb_ber_sesudah}, rata-rata BER pada QF 90, QF 75, dan QF 50 masing-masing sebesar 49,64\%, 48,74\%, dan 47,26\%. Nilai median BER juga berada di sekitar 47\% hingga 50\% pada seluruh tingkat kompresi. Gambar~\ref{fig:box_lsb_ber_sesudah} menunjukkan bahwa sebagian besar distribusi BER terkonsentrasi pada rentang 43\% hingga 52\% (kuartil pertama hingga ketiga). Nilai ini setara dengan \textit{baseline} LSB, yaitu BER ekstraktor yang dijalankan pada cover tanpa sisipan (49,22\%, 48,80\%, dan 46,91\%), sehingga tidak ada informasi pesan yang tersisa setelah kompresi. Hasil ekstraksi buta juga tidak memulihkan satu pun dari 50 pesan pada ketiga QF. % [revisi: tafsiran BER dilengkapi dengan baseline seperti pada LSB-CA dan DCT]
+
+% [revisi: paragraf ringkasan box plot dihapus karena isinya sama dengan paragraf kesimpulan di bawahnya]
+% Analisis box plot pada ketiga metrik menunjukkan perbedaan yang jelas antara kualitas visual citra dan keberhasilan ekstraksi pesan. Distribusi PSNR dan SSIM masih menunjukkan kualitas citra yang baik dengan variasi yang relatif kecil pada seluruh kelompok pengujian. Sebaliknya, distribusi BER menunjukkan tingkat kesalahan yang tinggi dan konsisten pada seluruh tingkat kompresi. Temuan ini mengindikasikan bahwa meskipun citra stego dengan metode LSB masih memiliki kualitas visual dan kemiripan struktural yang baik terhadap citra asli, integritas pesan yang disisipkan mengalami kerusakan yang signifikan setelah proses kompresi JPEG.
+
+Dengan demikian, algoritma LSB dapat dikatakan memiliki tingkat \textit{imperceptibility} yang baik karena mampu mempertahankan kualitas visual citra stego, sebagaimana ditunjukkan oleh nilai PSNR dan SSIM yang tinggi. Namun, dari aspek \textit{robustness}, algoritma ini menunjukkan performa yang rendah terhadap kompresi JPEG karena menghasilkan nilai BER yang setara \textit{baseline}, yang berarti informasi yang disisipkan hilang seluruhnya setelah proses kompresi, sejalan dengan kerapuhan LSB terhadap kompresi \textit{lossy} yang dilaporkan pada penelitian sebelumnya \cite{padure2026}.
+
+\subsubsection{LSB Content Adaptive (LSB-CA)}
+Uji evaluasi dilakukan terhadap 50 citra untuk mengetahui distribusi kualitas citra dan keberhasilan ekstraksi pesan pada metode LSB-CA setelah citra stego dikompresi dengan JPEG pada QF 90, 75, dan 50. Ringkasan statistik hasil pengujian disajikan pada tabel berikut.
+\begin{table}[htbp]
+\caption{Hasil pengukuran PSNR metode LSB-CA pasca kompresi}
+\label{tab:lsbca_psnr_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 42,43 & 39,87 & 37,98 \\
+Maksimum & 48,31 & 44,53 & 42,01 \\
+Rata-rata & 45,03 & 42,20 & 39,96 \\
+Median & 44,64 & 41,98 & 39,82 \\
+Standar deviasi & 1,49 & 1,14 & 0,96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{Hasil pengukuran SSIM metode LSB-CA pasca kompresi}
+\label{tab:lsbca_ssim_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 0,9656 & 0,9479 & 0,9271 \\
+Maksimum & 0,9910 & 0,9806 & 0,9669 \\
+Rata-rata & 0,9825 & 0,9697 & 0,9538 \\
+Median & 0,9824 & 0,9696 & 0,9537 \\
+Standar deviasi & 0,0051 & 0,0069 & 0,0084 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{Hasil pengukuran BER metode LSB-CA pasca kompresi}
+\label{tab:lsbca_ber_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 41,67 & 40,44 & 40,97 \\
+Maksimum & 59,72 & 56,55 & 58,33 \\
+Rata-rata & 49,44 & 49,01 & 49,53 \\
+Median & 49,67 & 49,40 & 49,37 \\
+Standar deviasi & 3,78 & 3,45 & 3,98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_lsbca_psnr_sesudah.png}
+\caption{Distribusi kualitas citra metode LSB-CA dengan PSNR pascakompresi}
+\label{fig:box_lsbca_psnr_sesudah}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_lsbca_ssim_sesudah.png}
+\caption{Distribusi kualitas citra metode LSB-CA dengan SSIM pascakompresi}
+\label{fig:box_lsbca_ssim_sesudah}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_lsbca_ber_sesudah.png}
+\caption{Distribusi kualitas citra metode LSB-CA dengan BER pascakompresi}
+\label{fig:box_lsbca_ber_sesudah}
+\end{figure}
+Hasil pengujian setelah kompresi menggunakan algoritma LSB-CA dirangkum pada Tabel~\ref{tab:lsbca_psnr_sesudah}, Tabel~\ref{tab:lsbca_ssim_sesudah}, Tabel~\ref{tab:lsbca_ber_sesudah} serta Gambar~\ref{fig:box_lsbca_psnr_sesudah}, Gambar~\ref{fig:box_lsbca_ssim_sesudah}, dan Gambar~\ref{fig:box_lsbca_ber_sesudah}. Berdasarkan statistik deskriptif PSNR, kualitas citra menurun seiring menurunnya QF JPEG. Rata-rata PSNR yang semula 45,03~dB pada QF 90 turun menjadi 42,20~dB pada QF 75 dan 39,96~dB pada QF 50. Pola yang sama terlihat pada median, yaitu 44,64~dB, 41,98~dB, dan 39,82~dB. Box plot pada Gambar~\ref{fig:box_lsbca_psnr_sesudah} memperlihatkan pergeseran distribusi ke arah nilai lebih rendah, disertai simpangan baku yang mengecil (1,49~dB, 1,14~dB, dan 0,96~dB). Hal ini menandakan bahwa pada kompresi yang lebih kuat, kualitas antar citra semakin seragam karena didominasi oleh distorsi kompresi itu sendiri \cite{wallace1992}.
+
+Pada metrik SSIM, rata-rata yang diperoleh adalah 0,9825 pada QF 90, 0,9697 pada QF 75, dan 0,9538 pada QF 50. Seluruh rata-rata masih berada di atas 0,95, sehingga struktur visual citra stego tetap sangat mirip dengan citra asli \cite{wang2004}. Gambar~\ref{fig:box_lsbca_ssim_sesudah} menunjukkan distribusi SSIM yang sempit dan mendekati 1. Simpangan baku sedikit meningkat (0,0051, 0,0069, 0,0084), artinya perbedaan antar citra semakin terasa pada kompresi yang lebih kuat. Pada setiap QF terdapat dua titik pencilan di bawah whisker bawah, yaitu citra dengan SSIM yang relatif lebih rendah.
+
+Berbeda dengan PSNR dan SSIM, hasil analisis BER menunjukkan tingkat kesalahan ekstraksi yang tinggi. Berdasarkan Tabel~\ref{tab:lsbca_ber_sesudah}, rata-rata BER pada QF 90, 75, dan 50 masing-masing sebesar 49,44\%, 49,01\%, dan 49,53\%. Nilai median juga berada di sekitar 49\% hingga 50\%. Gambar~\ref{fig:box_lsbca_ber_sesudah} menunjukkan distribusi BER yang terkonsentrasi di sekitar 50\% (kuartil pertama hingga ketiga berkisar 46,2\% hingga 52,7\%) dan tidak berubah berarti antar tingkat kompresi. Artinya, hampir separuh bit pesan telah berubah, dan kerusakan ini sudah terjadi bahkan pada QF 90, tingkat kompresi yang paling ringan. Nilai rata-rata BER yang tidak turun saat QF dinaikkan menegaskan bahwa pesan LSB-CA tidak bertahan pada kompresi JPEG di tingkat mana pun yang diuji.
+
+Nilai BER di sekitar 50\% menunjukkan bahwa bit hasil ekstraksi tidak lagi berkorelasi dengan pesan asli, setara dengan menebak secara acak. Sebagai pembanding, BER ekstraktor LSB-CA yang dijalankan pada cover tanpa sisipan adalah 48,87\%, 48,51\%, dan 49,52\% untuk QF 90, 75, dan 50. Dengan panjang pesan sekitar 153 bit, simpangan baku BER untuk tebakan acak diperkirakan sekitar 4\%, sejalan dengan simpangan baku terukur (3,45\% hingga 3,98\%). Jadi, tidak ada indikasi bahwa sebagian pesan masih tersisa setelah kompresi. Hasil ekstraksi buta mendukung hal ini: tidak ada satu pun dari 50 pesan yang terbaca utuh pada ketiga QF.
+
+Penyebab kegagalan ini kemungkinan ganda. Pertama, seperti pada LSB, kuantisasi JPEG mengubah bit-bit terendah piksel. Kedua, jumlah bit yang dibaca pada setiap pasangan piksel ditentukan dari selisih lima bit teratas kedua piksel, dan nilai ini ikut berubah setelah kompresi, sehingga penentuan jumlah bit saat ekstraksi dapat berbeda dari saat penyisipan dan urutan bit menjadi bergeser. Dugaan kedua ini belum diuji secara terpisah dalam penelitian ini.
+
+Dengan demikian, LSB-CA memiliki tingkat \textit{imperceptibility} yang baik, ditunjukkan oleh PSNR dan SSIM yang tinggi dan hampir identik dengan LSB setelah kompresi. Namun, dari aspek \textit{robustness}, algoritma ini tidak tahan terhadap kompresi JPEG karena BER mendekati 50\% dan tidak ada pesan yang dapat dipulihkan, sehingga mekanisme adaptifnya tidak memberikan keunggulan ketahanan dibandingkan LSB standar.
+
+\subsubsection{Discrete Cosine Transform (DCT)}
+Citra stego DCT kemudian diuji ketahanannya setelah dikompresi JPEG pada \textit{Quality Factor} (QF) 90, 75, dan 50.
+\begin{table}[htbp]
+\caption{Hasil pengukuran PSNR metode DCT pasca kompresi}
+\label{tab:dct_psnr_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 42,42 & 39,87 & 37,98 \\
+Maksimum & 48,30 & 44,53 & 42,01 \\
+Rata-rata & 45,02 & 42,19 & 39,96 \\
+Median & 44,63 & 41,97 & 39,82 \\
+Standar deviasi & 1,48 & 1,14 & 0,96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{Hasil pengukuran SSIM metode DCT pascakompresi}
+\label{tab:dct_ssim_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 0,9656 & 0,9479 & 0,9271 \\
+Maksimum & 0,9910 & 0,9806 & 0,9669 \\
+Rata-rata & 0,9824 & 0,9697 & 0,9537 \\
+Median & 0,9824 & 0,9696 & 0,9536 \\
+Standar deviasi & 0,0051 & 0,0069 & 0,0084 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{Hasil pengukuran BER metode DCT pascakompresi}
+\label{tab:dct_ber_sesudah}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & QF 90 & QF 75 & QF 50 \\
+\midrule
+Minimum & 0,00 & 36,84 & 37,50 \\
+Maksimum & 0,00 & 54,86 & 54,86 \\
+Rata-rata & 0,00 & 43,94 & 45,88 \\
+Median & 0,00 & 44,07 & 46,05 \\
+Standar deviasi & 0,00 & 3,69 & 3,88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_dct_psnr_sesudah.png}
+\caption{Distribusi kualitas citra metode DCT dengan PSNR pascakompresi}
+\label{fig:box_dct_psnr_sesudah}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_dct_ssim_sesudah.png}
+\caption{Distribusi kualitas citra metode DCT dengan SSIM pascakompresi}
+\label{fig:box_dct_ssim_sesudah}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\gambarboxplot{box_dct_ber_sesudah.png}
+\caption{Distribusi tingkat kesalahan bit metode DCT dengan BER pascakompresi}
+\label{fig:box_dct_ber_sesudah}
+\end{figure}
+
+Dalam PSNR, nilai rata-ratanya berkurang ketika \textit{Quality Factor} (QF) menurun, yaitu 45,02~dB pada QF 90, 42,19~dB pada QF 75, dan 39,96~dB pada QF 50. Median bergerak menurun dari 44,63~dB menjadi 41,97~dB dan kemudian 39,82~dB. Gambar~\ref{fig:box_dct_psnr_sesudah} menunjukkan bahwa nilai berpindah ke angka yang lebih kecil saat kompresi menjadi lebih kuat. Sedangkan pada SSIM yang divisualisasikan melalui Gambar~\ref{fig:box_dct_ssim_sesudah} terlihat sebaran yang sempit dan dekat dengan 1. Artinya struktur citra stego tetap mirip dengan citra asli.
+
+Sedangkan pada BER, nilai hasil QF 90 adalah 0,00\% di seluruh citra, sehingga 50 dari 50 pesan terbaca utuh. Pada QF 75, rata-rata BER naik menjadi 43,94\% (rentang 36,84\% sampai 54,86\%). Pada QF 50, rata-rata BER menjadi 45,88\% (rentang 37,50\% sampai 54,86\%). Tidak ada pesan yang utuh pada kedua QF tersebut.
+
+Namun, nilai BER di bawah 50\% tidak pasti apakah sebagian pesan berhasil dipertahankan karena proporsi bit 1 pada pesan teks ASCII hanya sebesar 40,7\%, nilai BER ketika informasi pesan hilang sepenuhnya tidak jatuh tepat di 50\%, melainkan mendekati nilai baseline (BER saat ekstraktor dijalankan pada citra cover tanpa sisipan, Tabel~\ref{tab:dct_baseline}). Dengan demikian, informasi pesan yang disisipkan tidak lagi dapat dipulihkan dengan benar akibat kompresi JPEG yang lebih kuat.
+
+\begin{table}[htbp]
+\caption{BER metode DCT dibandingkan dengan baseline tanpa pesan}
+\label{tab:dct_baseline}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Kondisi & BER Stego (\%) & BER Baseline (\%) & Pesan Utuh (50) \\
+\midrule
+Tanpa JPEG & 0,00 & 51,73 & 50 \\
+QF 90 & 0,00 & 52,05 & 50 \\
+QF 75 & 43,94 & 44,62 & 0 \\
+QF 50 & 45,88 & 44,36 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hasil ini menunjukkan jika PSNR dan SSIM tetap baik pada semua pengujian QF, tetapi pesan hanya berhasil dipertahankan pada QF 90. Dengan demikian, DCT basis-3 dengan QF penyisipan 90 memiliki tingkat \textit{imperceptibility} yang baik. Dari sisi \textit{robustness}, metode ini sempurna pada QF 90 tetapi gagal pada QF 75 dan 50\%.
+
+
+
+\subsection{Perbandingan Antar Metode}
+
+Perbandingan dilakukan pada tiga aspek, yaitu kualitas citra sebelum kompresi, kualitas citra setelah kompresi, dan keberhasilan ekstraksi pesan. Seluruh nilai merupakan rata-rata 50 citra dan diringkas pada Tabel~\ref{tab:banding_sebelum} dan Tabel~\ref{tab:banding_sesudah}.
+
+% [revisi: dua tabel perbandingan ditambahkan karena teks merujuk "Tabel 9" dan "Tabel 10" yang tidak ada]
+\begin{table}[htbp]
+\caption{Perbandingan ketiga metode sebelum kompresi (rata-rata 50 citra)}
+\label{tab:banding_sebelum}
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Metode & PSNR (dB) & SSIM & BER (\%) & Pesan utuh \\
+\midrule
+LSB & 82,47 & 1,0000 & 0,00 & 50/50 \\
+LSB-CA & 82,00 & 1,0000 & 0,00 & 50/50 \\
+DCT & 64,98 & 0,9999 & 0,00 & 50/50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Perbandingan ketiga metode sesudah kompresi JPEG (rata-rata 50 citra). Baseline adalah BER ekstraktor pada cover tanpa pesan.}
+\label{tab:banding_sesudah}
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt} % [revisi: dipersempit, sebelumnya 9 pt melewati batas kolom]
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+QF & Metode & PSNR (dB) & SSIM & BER (\%) & Baseline (\%) & Utuh \\
+\midrule
+\multirow{3}{*}{90} & LSB & 45,03 & 0,9825 & 49,64 & 49,22 & 0 \\
+ & LSB-CA & 45,03 & 0,9825 & 49,44 & 48,87 & 0 \\
+ & DCT & 45,02 & 0,9824 & 0,00 & 52,05 & 50 \\
+\midrule
+\multirow{3}{*}{75} & LSB & 42,20 & 0,9697 & 48,74 & 48,80 & 0 \\
+ & LSB-CA & 42,20 & 0,9697 & 49,01 & 48,51 & 0 \\
+ & DCT & 42,19 & 0,9697 & 43,94 & 44,62 & 0 \\
+\midrule
+\multirow{3}{*}{50} & LSB & 39,96 & 0,9538 & 47,26 & 46,91 & 0 \\
+ & LSB-CA & 39,96 & 0,9538 & 49,53 & 49,52 & 0 \\
+ & DCT & 39,96 & 0,9537 & 45,88 & 44,36 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Sebelum Kompresi}
+
+Ketiga metode menyisipkan dan mengekstraksi pesan tanpa kesalahan pada seluruh citra. Perbedaan terletak pada kualitas visual. LSB menghasilkan PSNR tertinggi, disusul LSB-CA yang lebih rendah sekitar 0,47 dB, sedangkan DCT sekitar 17,5 dB lebih rendah daripada LSB. Selisih LSB dan LSB-CA tergolong kecil, tetapi konsisten: LSB memiliki PSNR lebih tinggi pada 39 dari 50 citra. DCT memiliki PSNR terendah dan SSIM terendah (0,9999), tetapi keduanya masih sangat tinggi sehingga perubahan citra tidak terlihat secara visual \cite{wang2004}.
+
+\subsubsection{Sesudah Kompresi}
+
+Setelah kompresi, PSNR dan SSIM ketiga metode praktis sama pada setiap QF. Artinya, selisih kualitas antar metode yang tampak pada Tabel~\ref{tab:banding_sebelum} lenyap (Tabel~\ref{tab:banding_sesudah}) karena distorsi didominasi kuantisasi JPEG, bukan oleh penyisipan.
+
+Pada aspek ketahanan, perbedaannya tajam. Pada QF 90, DCT memulihkan seluruh pesan pada 50 dari 50 citra (BER 0\%), sedangkan LSB dan LSB-CA memiliki BER setara baseline sehingga tidak ada informasi yang tersisa. Pada QF 75 dan 50, ketiga metode gagal, dengan BER sekitar 44--50\% yang juga setara baseline masing-masing (Gambar~\ref{fig:ber_qf}). Dengan demikian, satu-satunya kondisi yang berhasil adalah DCT pada QF 90, dan tidak ada metode yang bertahan pada QF 75 maupun 50. Perbedaan LSB dan LSB-CA pada BER setelah kompresi tidak bermakna, karena keduanya berada di sekitar 50\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{fig_ber_qf.png}
+\caption{Rata-rata BER ketiga metode terhadap QF JPEG. Garis putus-putus adalah \textit{baseline} BER dari cover tanpa pesan.}
+\label{fig:ber_qf}
+\end{figure}
+
+\subsection{Analisis}
+
+\subsubsection{Trade-off imperceptibility dan robustness}
+
+Hasil penelitian memperlihatkan \textit{trade-off} yang jelas antara \textit{imperceptibility} dan \textit{robustness} \cite{cheddad2009}. Metode dengan kualitas visual tertinggi sebelum kompresi (LSB) tidak memiliki ketahanan sama sekali, sedangkan metode yang tahan (DCT) mengorbankan sekitar 17,5 dB PSNR. Namun, pada citra yang pasti dikompresi, keunggulan PSNR LSB tidak berarti praktis, karena setelah JPEG kualitas ketiga metode sama (Tabel~\ref{tab:banding_sesudah}) sementara pesan LSB sudah hilang. Perbandingan kualitas sebelum kompresi hanya relevan jika citra disimpan dalam format lossless seperti PNG.
+
+\subsubsection{Mekanisme kegagalan dan keberhasilan}
+
+LSB. Kuantisasi JPEG membulatkan koefisien DCT sehingga bit terendah piksel setelah IDCT tidak lagi membawa informasi pesan \cite{wallace1992,padure2026}. BER yang setara baseline pada QF 90 menunjukkan bahwa bahkan kompresi teringan yang diuji sudah menghapus informasi.
+
+LSB-CA. Metode ini mengalami kerusakan yang sama. Mekanisme adaptifnya juga bergantung pada selisih lima bit teratas piksel untuk menentukan jumlah bit yang dibaca, sehingga perubahan nilai piksel akibat kompresi dapat membuat penentuan tersebut berbeda saat ekstraksi. Dugaan ini belum diuji secara terpisah. Yang dapat dipastikan dari data adalah tidak adanya keunggulan ketahanan dibandingkan LSB standar, dengan BER yang setara baseline pada ketiga QF.
+
+DCT. Pesan disisipkan pada koefisien yang sudah dikuantisasi dengan tabel QF 90, dan setiap blok diperiksa agar stabil terhadap kuantisasi ulang. Ketika JPEG QF 90 diterapkan, koefisien jatuh kembali pada titik grid yang sama sehingga sisa bagi 3 tidak berubah. Prinsip ini sejalan dengan QIM, yaitu informasi dibawa oleh pilihan titik kuantisasi dan bertahan selama gangguan tidak melampaui batas langkah kuantisasi \cite{chen2001}. Pada QF 75 dan 50, langkah kuantisasi JPEG lebih kasar dan tidak sejajar dengan grid QF 90, sehingga sisa bagi 3 berubah dan BER kembali ke tingkat baseline. Dengan kata lain, ketahanan DCT bergantung pada kecocokan antara QF penyisipan dan QF kompresi yang dikenakan.
+
+\subsubsection{Pengaruh QF grid penyisipan DCT}
+
+% [revisi: tabel dan gambar sensitivitas ditambahkan karena teks merujuk "Tabel 13" yang tidak ada]
+\begin{table}[htbp]
+\caption{Uji sensitivitas parameter (rata-rata 50 citra)}
+\label{tab:sens}
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{BER (\%) pada QF} \\
+\cmidrule(l){4-6}
+Parameter & Nilai & PSNR (dB) & 90 & 75 & 50 \\
+\midrule
+\multirow{3}{*}{Ambang LSB-CA} & 10/30 & 81,89 & 49,13 & 49,20 & 48,86 \\
+ & 15/45$^\ast$ & 82,00 & 49,44 & 49,01 & 49,53 \\
+ & 25/75 & 82,34 & 49,79 & 49,42 & 48,88 \\
+\midrule
+\multirow{3}{*}{Posisi zigzag} & [2,3,4,5] & 65,07 & 0,00 & 43,08 & 45,37 \\
+ & [4,5,6,7]$^\ast$ & 64,98 & 0,00 & 43,94 & 45,88 \\
+ & [8,9,10,11] & 64,75 & 0,00 & 44,70 & 45,84 \\
+\midrule
+\multirow{3}{*}{\textit{Headroom}} & 0 & 65,17 & 0,05 & 44,07 & 45,97 \\
+ & 8$^\ast$ & 64,98 & 0,00 & 43,94 & 45,88 \\
+ & 16 & 64,40 & 0,00 & 44,03 & 45,86 \\
+\midrule
+\multirow{3}{*}{QF\textsubscript{DCT}} & 90$^\ast$ & 64,98 & 0,00 & 43,94 & 45,88 \\
+ & 75 & 61,17 & 1,98 & 0,00 & 44,75 \\
+ & 50 & 57,57 & 2,42 & 1,12 & 1,08 \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize $^\ast$ nilai yang dipakai pada pengujian utama}
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{fig_qfdct.png}
+\caption{\textit{Trade-off} QF\textsubscript{DCT}: BER setelah JPEG (batang) dan PSNR citra stego (garis).}
+\label{fig:qfdct}
+\end{figure}
+
+Tabel~\ref{tab:sens} dan Gambar~\ref{fig:qfdct} menegaskan penjelasan di atas. Pesan bertahan tanpa kesalahan hanya ketika QF JPEG sama dengan QF\textsubscript{DCT}. Grid yang lebih kasar menaikkan cakupan ketahanan, tetapi PSNR turun sekitar 3,6–3,8 dB untuk setiap langkah penurunan. Pada QF\textsubscript{DCT} = 50, pesan tidak lagi hilang total pada ketiga QF (BER 1,1–2,4\%), tetapi juga belum bebas kesalahan. Parameter lain yang diuji (posisi zigzag, HEADROOM, dan ambang LSB-CA) hanya menggeser PSNR kurang dari 1 dB dan tidak membuat metode apa pun tahan pada QF 75 atau 50.
+
+\subsubsection{Pengaruh panjang pesan}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Pengaruh panjang pesan (rata-rata 50 citra)}
+    \label{tab:pengaruh_panjang_pesan}
+    \begin{tabular}{llrr}
+        \toprule
+        \textbf{Pesan} & \textbf{Metode} & \textbf{PSNR (dB)} & \textbf{BER QF 90 (\%)} \\
+        \midrule
+        \multirow{3}{*}{Nama berkas (153 bit)}
+            & LSB    & 82,47 & 49,64 \\
+            & LSB-CA & 82,00 & 49,44 \\
+            & DCT    & 64,98 & 0,00  \\
+        \midrule
+        \multirow{3}{*}{128 byte (1.024 bit)}
+            & LSB    & 75,08 & 49,81 \\
+            & LSB-CA & 74,64 & 49,77 \\
+            & DCT    & 57,55 & 0,00  \\
+        \midrule
+        \multirow{3}{*}{1.024 byte (8.192 bit)}
+            & LSB    & 66,17 & 49,77 \\
+            & LSB-CA & 65,68 & 49,82 \\
+            & DCT    & 48,61 & 0,00  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Peningkatan panjang pesan menurunkan PSNR pada ketiga metode, tetapi pola ketahanannya tidak berubah: DCT tetap utuh pada QF 90, dan LSB serta LSB-CA tetap gagal. Pada muatan 1.024 byte, PSNR DCT masih 48,61 dB (SSIM 0,9926), sehingga metode ini tetap layak untuk muatan jauh lebih besar daripada yang diuji pada skenario utama.
+
+\subsubsection{Pengaruh jenis citra}
+
+Rata-rata PSNR dan BER antara citra NORMAL dan PNEUMONIA hampir sama. Misalnya, PSNR DCT sebelum kompresi adalah 64,45 dB untuk NORMAL dan 65,52 dB untuk PNEUMONIA, selisih yang masih di bawah simpangan baku keseluruhan (1,60 dB). Tidak ada pola konsisten antarlabel pada BER. Dengan 25 citra per kelompok dan tanpa uji statistik, hasil ini hanya menunjukkan tidak adanya perbedaan yang jelas.
+
+\subsubsection{Keterkaitan dengan penelitian terdahulu}
+
+Ismail dkk. \cite{ismail2026} melaporkan BER LSB sebesar 8,7\% pada JPEG kualitas 90 dan 23,5\% pada kualitas 70, jauh di bawah 49,64\% yang ditemukan di sini. Selisih sebesar itu kemungkinan berasal dari perbedaan implementasi, misalnya bidang bit yang dipakai, cara JPEG diterapkan, dan definisi BER, sehingga angka antar studi tidak dapat dibandingkan langsung. Penggunaan baseline BER pada penelitian ini membantu membedakan "pesan tersisa sebagian" dari "pesan hilang total". Keunggulan DCT terhadap JPEG sejalan dengan studi komparatif metode steganografi tahan JPEG \cite{qiao2023}, yang juga mengingatkan bahwa metode yang tahan satu jenis serangan dapat gagal pada serangan lain. Untuk citra X-ray, penelitian terdahulu lebih menekankan reversibilitas dan ketahanan terhadap steganalisis statistik \cite{daiyrbayeva2025}. Hasil di sini melengkapinya dari sisi ketahanan terhadap kompresi.
+
+\subsubsection{Implikasi}
+
+Untuk citra yang disimpan tanpa kompresi lossy, LSB atau LSB-CA mencukupi dan menghasilkan kualitas tertinggi. Untuk citra yang berpotensi dikompresi JPEG, DCT berbasis kuantisasi diperlukan, dengan QF grid disesuaikan terhadap perkiraan tingkat kompresi. Penetapan QF\textsubscript{DCT} harus mempertimbangkan \textit{trade-off} kualitas yang ditunjukkan pada Tabel~\ref{tab:sens}.
+
+\subsection{Keterbatasan Penelitian}
+\label{sec:keterbatasan}
+
+\begin{enumerate}
+    \item Muatan kecil dan posisi penyisipan. Pengujian utama menggunakan muatan sangat kecil (sekitar 0,0006 bit per piksel) yang disisipkan berurutan dari awal citra, sehingga hanya piksel di baris-baris awal yang berubah. Dengan kondisi itu, keunggulan LSB-CA yang dirancang untuk mengalokasikan bit pada area bertekstur tidak dapat diuji, dan hasilnya nyaris identik dengan LSB.
+    \item Cakupan serangan. Ketahanan hanya diuji terhadap kompresi JPEG dengan tabel kuantisasi standar IJG/libjpeg pada tiga QF. Ketahanan DCT berlaku ketika QF kompresi sama dengan QF penyisipan; perubahan ukuran citra, pemotongan, penyaringan, dan tabel kuantisasi lain tidak diuji.
+    \item Data uji. Pengujian memakai 50 citra anak usia 1–5 tahun dari satu sumber data, dengan satu jenis pesan (nama berkas). Distribusi label tidak seimbang (25 NORMAL, 15 bakteri, 10 virus) dan penarikan sampel tidak memiliki kriteria pemilihan.
+    \item Tanpa uji statistik. Perbedaan antar metode atau antar kelompok citra belum diuji secara inferensial. Kesimpulan didasarkan pada rata-rata, simpangan baku, dan perbandingan dengan baseline.
+    \item Tanpa steganalisis dan koreksi galat. Keamanan terhadap deteksi (misalnya RS \textit{analysis} \cite{fridrich2009}) dan penggunaan kode koreksi galat untuk menutup BER kecil pada DCT belum dievaluasi.
+    \item Aspek klinis. Dampak penyisipan terhadap interpretasi diagnostik belum dinilai oleh tenaga radiologi; PSNR dan SSIM tidak menggantikan penilaian tersebut \cite{ohashi2023}.
+\end{enumerate}
+
+% =====================================================================
+\section{Kesimpulan}
+% =====================================================================
+
+Penelitian ini membandingkan tiga metode steganografi, yaitu least significant bit (LSB) standar, Content-Adaptive least significant bit (LSB-CA), dan discrete cosine transform (DCT) basis-3, dalam menyisipkan data pasien pada 50 citra rontgen dada. Perbandingan dilakukan sebelum dan sesudah kompresi JPEG pada QF 90, 75, dan 50. Berdasarkan hasil pengujian, kesimpulannya adalah sebagai berikut.
+
+\begin{enumerate}
+    \item Sebelum kompresi, ketiga metode menyisipkan dan mengekstrak pesan tanpa kesalahan (BER 0\%, pesan utuh pada 50 dari 50 citra) dan tidak kasat mata. LSB memberikan kualitas tertinggi (PSNR 82,47 dB), disusul LSB-CA (82,00 dB), sedangkan DCT sekitar 17,5 dB lebih rendah (64,98 dB) dengan SSIM 0,9999. Selisih LSB dan LSB-CA lebih kecil daripada simpangan baku antar citra, sehingga keduanya dapat dianggap setara.
+    \item Setelah kompresi JPEG, kualitas citra ketiga metode hampir identik (PSNR sekitar 45, 42, dan 40 dB untuk QF 90, 75, dan 50), sehingga distorsi didominasi oleh kompresi, bukan penyisipan.
+    \item Ketahanan pesan sangat berbeda. LSB dan LSB-CA sudah kehilangan seluruh pesan pada QF 90, dengan BER (49,64\% dan 49,44\%) setara baseline cover tanpa sisipan. DCT mempertahankan seluruh pesan pada QF 90 (BER 0\%, 50 dari 50 citra utuh), tetapi gagal pada QF 75 dan 50 (BER 43,94\% dan 45,88\%, setara baseline). Jadi hanya satu kondisi yang benar-benar berhasil, yaitu DCT pada QF yang sama dengan grid penyisipannya.
+    \item Parameter penentu ketahanan DCT adalah QF grid penyisipan. Grid yang lebih kasar membuat pesan bertahan pada kompresi yang lebih berat, tetapi PSNR turun sekitar 3,6–3,8 dB untuk setiap langkah. Pada QF\textsubscript{DCT} = 50, BER tetap berada pada 1,1–2,4\% di ketiga QF, namun belum bebas kesalahan. Inilah trade-off utama antara ketahanan dan kualitas visual. Variasi posisi zigzag, HEADROOM, dan ambang LSB-CA tidak mengubah kesimpulan ini.
+
+\end{enumerate}
+
+Berdasarkan temuan tersebut, LSB atau LSB-CA sesuai untuk citra yang disimpan tanpa kompresi lossy seperti PNG, sedangkan DCT basis-3 diperlukan bila citra berpotensi dikompresi JPEG, dengan QF grid disesuaikan terhadap perkiraan tingkat kompresi.
+
+% [revisi: paragraf keterbatasan dipersingkat karena sudah diuraikan di subbab Keterbatasan Penelitian; dua paragraf saran digabung]
+Keterbatasan penelitian ini, terutama muatan yang kecil, cakupan serangan yang hanya JPEG, dan data dari satu sumber, telah diuraikan pada Bagian~\ref{sec:keterbatasan}.
+
+Penelitian lanjutan dapat menguji LSB-CA dengan muatan lebih besar atau posisi penyisipan yang tersebar di seluruh citra agar karakteristik adaptifnya teruji secara maksimal, menambahkan kode koreksi galat (misalnya pengulangan, Hamming, atau Reed–Solomon) untuk menutup galat kecil pada DCT, menguji serangan selain JPEG seperti perubahan ukuran citra dan tabel kuantisasi lain, menambahkan steganalisis, serta melibatkan penilaian tenaga radiologi.
+
+% =====================================================================
+\begin{thebibliography}{00}
+
+\bibitem{magdy2022}
+M.~Magdy, K.~M. Hosny, N.~I. Ghali, and S.~Ghoniemy, ``Security of medical images for telemedicine: A systematic review,'' \textit{Multimedia Tools and Applications}, vol.~81, no.~18, pp.~25101--25145, 2022, doi: \texttt{10.1007/s11042-022-11956-7}.
+
+\bibitem{aleisa2022}
+H.~N. AlEisa, ``Data confidentiality in healthcare monitoring systems based on image steganography to improve the exchange of patient information using the Internet of Things,'' \textit{Journal of Healthcare Engineering}, vol.~2022, Art.~no.~7528583, 2022, doi: \texttt{10.1155/2022/7528583}.
+
+\bibitem{daiyrbayeva2025}
+E.~Daiyrbayeva \textit{et al.}, ``An adaptive steganographic method for reversible information embedding in X-ray images,'' \textit{Computers}, vol.~14, no.~9, Art.~no.~386, 2025, doi: \texttt{10.3390/computers14090386}.
+
+\bibitem{wallace1992}
+G.~K. Wallace, ``The JPEG still picture compression standard,'' \textit{IEEE Transactions on Consumer Electronics}, vol.~38, no.~1, pp.~xviii--xxxiv, Feb. 1992, doi: \texttt{10.1109/30.125072}.
+
+\bibitem{chan2004}
+C.-K. Chan and L.~M. Cheng, ``Hiding data in images by simple LSB substitution,'' \textit{Pattern Recognition}, vol.~37, no.~3, pp.~469--474, 2004, doi: \texttt{10.1016/j.patcog.2003.08.007}.
+
+\bibitem{wu2003}
+D.-C. Wu and W.-H. Tsai, ``A steganographic method for images by pixel-value differencing,'' \textit{Pattern Recognition Letters}, vol.~24, no.~9, pp.~1613--1626, 2003, doi: \texttt{10.1016/S0167-8655(02)00402-6}.
+
+\bibitem{yang2008}
+C.-H. Yang, C.-Y. Weng, S.-J. Wang, and H.-M. Sun, ``Adaptive data hiding in edge areas of images with spatial LSB domain systems,'' \textit{IEEE Trans. Inf. Forensics Security}, vol.~3, no.~3, pp.~488--497, 2008, doi: \texttt{10.1109/TIFS.2008.926097}.
+
+\bibitem{setiadi2022}
+D.~R. I.~M. Setiadi, ``Improved payload capacity in LSB image steganography uses dilated hybrid edge detection,'' \textit{J. King Saud Univ. -- Comput. Inf. Sci.}, vol.~34, pp.~104--114, 2022, doi: \texttt{10.1016/j.jksuci.2019.12.007}.
+
+\bibitem{qiao2021}
+T.~Qiao, S.~Wang, X.~Luo, and Z.~Zhu, ``Robust steganography resisting JPEG compression by improving selection of cover element,'' \textit{Signal Processing}, vol.~183, Art.~no.~108048, 2021, doi: \texttt{10.1016/j.sigpro.2021.108048}.
+
+\bibitem{qiao2023}
+T.~Qiao \textit{et al.}, ``Robust steganography in practical communication: A comparative study,'' \textit{EURASIP J. Image Video Process.}, vol.~2023, Art.~no.~15, 2023, doi: \texttt{10.1186/s13640-023-00615-y}.
+
+\bibitem{chen2001}
+B.~Chen and G.~W. Wornell, ``Quantization index modulation: A class of provably good methods for digital watermarking and information embedding,'' \textit{IEEE Trans. Inf. Theory}, vol.~47, no.~4, pp.~1423--1443, May 2001.
+
+\bibitem{ismail2026}
+S.~M. Ismail, F.~E. AbuAladas, M.~Abu Helou, and W.~Abu-ulbeh, ``Edge-adaptive high-capacity image steganography using hybrid edge detection and MSB embedding,'' \textit{Computers}, vol.~15, no.~3, Art.~no.~141, 2026, doi: \texttt{10.3390/computers15030141}.
+
+\bibitem{wang2004}
+Z.~Wang, A.~C. Bovik, H.~R. Sheikh, and E.~P. Simoncelli, ``Image quality assessment: From error visibility to structural similarity,'' \textit{IEEE Transactions on Image Processing}, vol.~13, no.~4, pp.~600--612, Apr. 2004, doi: \texttt{10.1109/tip.2003.819861}.
+
+\bibitem{handito2018}
+K.~W. Handito, A.~Adiwijaya, and D.~Rosiyadi, ``Perlindungan rekam medis berbasis robust watermarking pada citra medis digital menggunakan metode DWT-DCT dan optimasi dengan GA,'' \textit{eProceedings of Engineering}, vol.~5, no.~1, Apr. 2018. [Online]. Available: \url{https://libraryeproceeding.telkomuniversity.ac.id/index.php/engineering/article/download/6200/6179}
+
+\bibitem{cheddad2009}
+A.~Cheddad, J.~Condell, K.~Curran, and P.~M. Kevitt, ``Digital image steganography: Survey and analysis of current methods,'' \textit{Signal Processing}, vol.~90, no.~3, pp.~727--752, Sep. 2009, doi: \texttt{10.1016/j.sigpro.2009.08.010}.
+
+\bibitem{noorallahzadeh2026}
+M.~H. Noorallahzadeh, ``Novel adaptive DCT-based steganography algorithm with coefficient selection optimization for JPEG images,'' \textit{Journal of Intelligent Communication}, vol.~5, no.~1, pp.~116--139, Feb. 2026, doi: \texttt{10.54963/jic.v5i1.1570}.
+
+\bibitem{hashim2026}
+M.~M. Hashim, M.~S. M. Rahim, F.~A. Johi, M.~S. Taha, and H.~S. Hamad, ``Performance evaluation measurement of image steganography techniques with analysis of LSB based on variation image formats,'' \textit{International Journal of Engineering \& Technology}, vol.~7, no.~4, pp.~3505--3514, 2018, doi: \texttt{10.14419/ijet.v7i4.21726}.
+
+\bibitem{aljughaiman2025}
+A.~Aljughaiman and R.~Alrawashdeh, ``Content-adaptive LSB steganography with saliency fusion, ACO dispersion, and hybrid encryption with ablation study,'' \textit{Scientific Reports}, vol.~16, no.~1, p.~3829, Dec. 2025, doi: \texttt{10.1038/s41598-025-33920-9}.
+
+\bibitem{padure2026}
+T.~P\u{a}dure, ``Spatial least significant bit steganography under lossy compression: Fragility and a robust transform-domain alternative,'' \textit{Romanian Cyber Security Journal}, vol.~8, no.~2, pp.~3--17, Nov. 2026, doi: \texttt{10.54851/v8i2y202601}.
+
+\bibitem{luo2010}
+W.~Luo, F.~Huang, and J.~Huang, ``Edge adaptive image steganography based on LSB matching revisited,'' \textit{IEEE Transactions on Information Forensics and Security}, vol.~5, no.~2, pp.~201--214, Feb. 2010, doi: \texttt{10.1109/tifs.2010.2041812}.
+
+\bibitem{ahmed1974}
+N.~Ahmed, T.~Natarajan, and K.~R. Rao, ``Discrete cosine transform,'' \textit{IEEE Transactions on Computers}, vol.~C-23, no.~1, pp.~90--93, Jan. 1974, doi: \texttt{10.1109/T-C.1974.223784}.
+
+\bibitem{najjar2024}
+Y.~A. Najjar, ``Comparative analysis of image quality assessment metrics: MSE, PSNR, SSIM and FSIM,'' \textit{International Journal of Science and Research (IJSR)}, vol.~13, no.~3, pp.~110--114, Mar. 2024, doi: \texttt{10.21275/sr24302013533}.
+
+\bibitem{kombrink2024}
+M.~H. Kombrink, Z.~J. M.~H. Geradts, and M.~Worring, ``Image steganography approaches and their detection strategies: A survey,'' \textit{ACM Computing Surveys}, vol.~57, no.~2, pp.~1--40, Oct. 2024, doi: \texttt{10.1145/3694965}.
+
+\bibitem{ohashi2023}
+K.~Ohashi \textit{et al.}, ``Applicability evaluation of full-reference image quality assessment methods for computed tomography images,'' \textit{Journal of Imaging Informatics in Medicine}, vol.~36, no.~6, pp.~2623--2634, Aug. 2023, doi: \texttt{10.1007/s10278-023-00875-0}.
+
+\bibitem{lan2023}
+Y.~Lan, F.~Shang, J.~Yang, X.~Kang, and E.~Li, ``Robust image steganography: Hiding messages in frequency coefficients,'' \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, vol.~37, no.~12, pp.~14955--14963, 2023, doi: \texttt{10.1609/aaai.v37i12.26746}.
+
+\bibitem{chestxrayimages}
+``Chest X-ray Images,'' Kaggle. Diakses: 3 Desember 2026. [Daring]. Tersedia pada: \url{https://www.kaggle.com/datasets/tolgadincer/labeled-chest-xray-images}
+
+\bibitem{kermany2018}
+D.~S. Kermany \textit{et al.}, ``Identifying medical diagnoses and treatable diseases by image-based deep learning,'' \textit{Cell}, vol.~172, no.~5, pp.~1122--1131, 2018, doi: \texttt{10.1016/j.cell.2018.02.010}.
+
+\bibitem{huang2024}
+Y.~Huang, Z.~Liu, Q.~Wu, and X.~Liu, ``Robust image steganography against JPEG compression based on DCT residual modulation,'' \textit{Signal Processing}, vol.~219, Art.~no.~109431, Jun. 2024, doi: \texttt{10.1016/j.sigpro.2024.109431}.
+
+\bibitem{fridrich2009}
+J.~Fridrich, \textit{Steganography in Digital Media: Principles, Algorithms, and Applications}. Cambridge, U.K.: Cambridge Univ. Press, 2009.
+
+% [revisi: rujukan berikut tidak dikutip di teks]
+% \bibitem{zhu2021}
+% %L.~Zhu, X.~Luo, C.~Yang, Y.~Zhang, and F.~Liu, ``Invariances of JPEG-quantized DCT coefficients and their application in robust image steganography,'' \textit{Signal Processing}, vol.~183, Art.~no.~108015, 2021, doi: \texttt{10.1016/j.sigpro.2021.108015}.
+
+\end{thebibliography}
+
+\end{document}
